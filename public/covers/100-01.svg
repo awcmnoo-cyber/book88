@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="ปกหนังสือ สาธารณรัฐ">
+  <defs>
+    <linearGradient id="g10001" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(0 .5 .5)">
+      <stop offset="0%" stop-color="hsl(268, 44%, 30%)"/>
+      <stop offset="100%" stop-color="hsl(294, 52%, 42%)"/>
+    </linearGradient>
+    <linearGradient id="g10001s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".45"/>
+    </linearGradient>
+    <clipPath id="g10001c"><rect width="600" height="800" rx="0"/></clipPath>
+  </defs>
+  <g clip-path="url(#g10001c)">
+    <rect width="600" height="800" fill="url(#g10001)"/>
+    <g fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="26">
+      <circle cx="120" cy="140" r="90"/>
+      <circle cx="520" cy="680" r="72"/>
+      <circle cx="300" cy="430" r="40.5"/>
+    </g>
+    <rect width="600" height="800" fill="url(#g10001s)"/>
+    <rect x="22" y="22" width="556" height="756" rx="18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+
+    <text x="50" y="68" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="19" font-weight="700" letter-spacing="2.4" fill="#fff" fill-opacity=".9">PHILOSOPHY &amp; PSYCHOLOGY</text>
+
+    <g transform="translate(35,53) scale(1.5)" fill="#fff" fill-opacity="0.92" stroke="#fff" stroke-opacity="0.92"><circle cx="50" cy="44" r="28" fill="none" stroke-width="6"/><path d="M50 26v36M38 44h24" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M24 84c8-10 44-10 52 0" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+
+    <text x="300" y="469" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="64" font-weight="800" fill="#ffffff">สาธารณรัฐ</text>
+    <text x="300" y="511" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="25" font-weight="500" fill="#fff" fill-opacity=".9">เพลโต</text>
+
+    <text x="300" y="764" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="16" font-weight="600" letter-spacing="1.6" fill="#fff" fill-opacity=".75">JAKKAPHOP BOOK · 01</text>
+  </g>
+</svg>

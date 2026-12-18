@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สมัครสมาชิก | jakkaphop book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="container narrow">
+    <div class="panel">
+      <h2>สมัครสมาชิก</h2>
+      <p class="muted small">กรอกข้อมูลให้ครบ เพื่อใช้ยืมหนังสือจากห้องสมุด</p>
+      <div id="alert" class="alert alert-error" hidden></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="first_name">ชื่อ</label>
+            <input class="input" id="first_name" name="first_name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="last_name">นามสกุล</label>
+            <input class="input" id="last_name" name="last_name" type="text" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="house_no">เลขที่บ้าน</label>
+            <input class="input" id="house_no" name="house_no" type="text" required>
+          </div>
+          <div class="field">
+            <label for="phone">เบอร์โทร</label>
+            <input class="input" id="phone" name="phone" type="tel" placeholder="เช่น 0812345678" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="address">ที่อยู่ / บ้าน</label>
+          <textarea id="address" name="address" rows="2" placeholder="บ้านเลขที่ / หมู่ / ตำบล / อำเภอ / จังหวัด" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="username">ชื่อผู้ใช้ (สำหรับล็อกอิน)</label>
+          <input class="input" id="username" name="username" type="text" placeholder="อังกฤษหรือตัวเลข 3-30 ตัว" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+                      <label for="password">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" required>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary btn-block" type="submit">สมัครสมาชิก</button>
+        </div>
+      </form>
+
+      <p class="auth-links">มีบัญชีแล้ว? <a href="login.html">เข้าสู่ระบบ</a></p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      await renderHeader('', null);
+      const form = document.getElementById('registerForm');
+      const alertBox = document.getElementById('alert');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlert(alertBox, '');
+        const fd = new FormData(form);
+        const body = Object.fromEntries(fd.entries());
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        try {
+          await api('/api/auth/register', { method: 'POST', body: JSON.stringify(body) });
+          location.href = safeNext('loans.html');
+        } catch (err) {
+          showAlert(alertBox, err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

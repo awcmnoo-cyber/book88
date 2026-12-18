@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="ปกหนังสือ วิทยาศาสตร์การอาหาร">
+  <defs>
+    <linearGradient id="g60010" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(63 .5 .5)">
+      <stop offset="0%" stop-color="hsl(105, 56%, 40%)"/>
+      <stop offset="100%" stop-color="hsl(140, 64%, 44%)"/>
+    </linearGradient>
+    <linearGradient id="g60010s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".45"/>
+    </linearGradient>
+    <clipPath id="g60010c"><rect width="600" height="800" rx="0"/></clipPath>
+  </defs>
+  <g clip-path="url(#g60010c)">
+    <rect width="600" height="800" fill="url(#g60010)"/>
+    <g fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="20"><circle cx="520" cy="120" r="70"/><circle cx="520" cy="120" r="132"/><circle cx="520" cy="120" r="194"/><circle cx="520" cy="120" r="256"/><circle cx="520" cy="120" r="318"/><circle cx="520" cy="120" r="380"/><circle cx="520" cy="120" r="442"/><circle cx="520" cy="120" r="504"/></g>
+    <rect width="600" height="800" fill="url(#g60010s)"/>
+    <rect x="22" y="22" width="556" height="756" rx="18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+
+    <text x="50" y="68" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="19" font-weight="700" letter-spacing="2.4" fill="#fff" fill-opacity=".9">TECHNOLOGY &amp; APPLIED SCIENCE</text>
+
+    <g transform="translate(375,561) scale(1.5)" fill="#fff" fill-opacity="0.92" stroke="#fff" stroke-opacity="0.92"><path d="M50 14l7 12 13-4 2 14 14 2-4 13 12 7-12 7 4 13-14 2-2 14-13-4-7 12-7-12-13 4-2-14-14-2 4-13-12-7 12-7-4-13 14-2 2-14 13 4z"/><circle cx="50" cy="50" r="13" fill="#000" fill-opacity=".28"/></g>
+
+    <text x="300" y="333" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="46" font-weight="800" fill="#ffffff">วิทยาศาสตร์การอาหาร</text>
+    <text x="300" y="375" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="25" font-weight="500" fill="#fff" fill-opacity=".9">กองบรรณาธิการ</text>
+
+    <text x="300" y="764" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="16" font-weight="600" letter-spacing="1.6" fill="#fff" fill-opacity=".75">JAKKAPHOP BOOK · 10</text>
+  </g>
+</svg>

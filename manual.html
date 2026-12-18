@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>คู่มือการใช้งานระบบ jakkaphop book</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  :root {
+    --ink: #151a2d; --muted: #5b6478; --line: #dfe3ef;
+    --primary: #4f46e5; --primary-soft: #eef0ff; --accent: #b45309;
+    --ok: #157347; --ok-bg: #e7f7ef; --warn: #92400e; --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Leelawadee UI", "Tahoma", sans-serif;
+    color: var(--ink); font-size: 10.5pt; line-height: 1.65;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* ---------- Cover ---------- */
+  .cover {
+    height: 262mm; display: flex; flex-direction: column; justify-content: center;
+    background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 60%, #7c6cf5 100%);
+    color: #fff; border-radius: 14px; padding: 22mm 18mm; position: relative;
+    overflow: hidden; page-break-after: always;
+  }
+  .cover::after {
+    content: ""; position: absolute; right: -40mm; top: -40mm;
+    width: 130mm; height: 130mm; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .cover::before {
+    content: ""; position: absolute; left: -30mm; bottom: -50mm;
+    width: 110mm; height: 110mm; border-radius: 50%;
+    background: rgba(245, 158, 11, 0.22);
+  }
+  .cover .kicker {
+    font-size: 11pt; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.85; margin-bottom: 8mm;
+  }
+  .cover h1 { font-size: 34pt; margin: 0 0 4mm; line-height: 1.2; font-weight: 800; }
+  .cover h2 { font-size: 16pt; font-weight: 500; margin: 0 0 14mm; opacity: 0.92; }
+  .cover .cover-box {
+    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px; padding: 6mm 7mm; max-width: 130mm; position: relative; z-index: 1;
+  }
+  .cover .cover-box p { margin: 1mm 0; font-size: 10.5pt; }
+  .cover .foot { position: absolute; bottom: 14mm; left: 18mm; font-size: 9.5pt; opacity: 0.8; }
+  /* ---------- Headings ---------- */
+  h2.chapter {
+    font-size: 16pt; color: var(--primary); margin: 0 0 4mm;
+    padding-bottom: 2.5mm; border-bottom: 2px solid var(--primary);
+    display: flex; align-items: center; gap: 3mm;
+  }
+  h2.chapter .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 9mm; height: 9mm; border-radius: 50%; background: var(--primary);
+    color: #fff; font-size: 11pt; font-weight: 700; flex: none;
+  }
+  section.chapter { page-break-inside: auto; margin-bottom: 7mm; }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; color: #1e1b4b; }
+  h4 { font-size: 10.5pt; margin: 3.5mm 0 1.5mm; color: #1e1b4b; }
+  p { margin: 1.5mm 0; }
+  ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 6mm; }
+  li { margin: 0.8mm 0; }
+  .page-break { page-break-before: always; }
+  /* ---------- Table of contents ---------- */
+  .toc { margin-top: 3mm; }
+  .toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  .toc li {
+    counter-increment: toc; display: flex; gap: 3mm; padding: 2mm 0;
+    border-bottom: 1px dashed var(--line); font-size: 11pt;
+  }
+  .toc li::before {
+    content: counter(toc); flex: none; width: 8mm; height: 8mm; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary); font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 10pt;
+  }
+  .toc li span { color: var(--muted); font-size: 9.5pt; display: block; }
+  /* ---------- Callouts / tables ---------- */
+  .note, .warn, .tip {
+    border-radius: 10px; padding: 3mm 4mm; margin: 3mm 0; font-size: 10pt;
+    border-left: 4px solid var(--primary); background: var(--primary-soft);
+  }
+  .warn { border-left-color: #d97706; background: var(--warn-bg); color: #5b3a06; }
+  .tip { border-left-color: var(--ok); background: var(--ok-bg); color: #0f5132; }
+  .note strong, .warn strong, .tip strong { display: block; margin-bottom: 0.8mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2.5mm 0; font-size: 10pt; }
+  th, td { border: 1px solid var(--line); padding: 2mm 3mm; text-align: left; vertical-align: top; }
+  th { background: #f2f3fa; font-weight: 700; }
+  tr { page-break-inside: avoid; }
+  code, .kbd {
+    font-family: Consolas, "Courier New", monospace; font-size: 9.5pt;
+    background: #f1f2f8; border: 1px solid var(--line); border-radius: 5px; padding: 0.3mm 1.6mm;
+  }
+  .badge {
+    display: inline-block; border-radius: 999px; padding: 0.4mm 3mm; font-size: 9pt; font-weight: 600;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-info { background: #e8efff; color: #2f55c7; }
+  .b-bad { background: #fdeceb; color: #b42318; }
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li {
+    counter-increment: step; position: relative; padding: 1.5mm 0 1.5mm 11mm; margin: 0;
+  }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 2mm;
+    width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--primary);
+    color: #fff; font-weight: 700; font-size: 9.5pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 3mm 4mm; background: #fafbff;
+    page-break-inside: avoid;
+  }
+  .card h4 { margin-top: 0; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .footer-note {
+    margin-top: 6mm; padding-top: 3mm; border-top: 1px solid var(--line);
+    font-size: 9pt; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="kicker">คู่มือการใช้งานระบบ</div>
+  <h1>jakkaphop book</h1>
+  <h2>ระบบห้องสมุดออนไลน์ · ยืม-คืนหนังสือ · ระบบผู้ดูแล</h2>
+  <div class="cover-box">
+    <p><strong>สำหรับ:</strong> ผู้ใช้งานทั่วไปและผู้ดูแลระบบ</p>
+    <p><strong>เวอร์ชัน:</strong> 1.0 (ธันวาคม 2569)</p>
+    <p><strong>เทคโนโลยี:</strong> Node.js · Express · SQLite</p>
+  </div>
+  <div class="foot">jakkaphop book — คู่มือการใช้งานระบบ</div>
+</div>
+
+<!-- ================= TOC ================= -->
+<section class="chapter">
+  <h2 class="chapter">สารบัญ</h2>
+  <div class="toc">
+    <ol>
+      <li><div>ภาพรวมระบบ<span>รู้จักเว็บและสิ่งที่ทำได้ก่อน/หลังเข้าสู่ระบบ</span></div></li>
+      <li><div>การเข้าสู่ระบบและสมัครสมาชิก<span>ขั้นตอนล็อกอิน ข้อกำหนดรหัสผ่าน</span></div></li>
+      <li><div>หน้าแรกและการเลือกดูหนังสือ<span>เมนูด้านซ้าย หมวดหมู่ หนังสือแนะนำ รายละเอียดหนังสือ</span></div></li>
+      <li><div>การยืมหนังสือ<span>เลือกเล่ม ระยะเวลา กำหนดคืน</span></div></li>
+      <li><div>การคืนหนังสือ<span>กดคืน รอตรวจสอบ ยืนยันการคืน</span></div></li>
+      <li><div>การจองคิว<span>จองเมื่อหนังสือถูกยืมหมด ดูลำดับคิว ยกเลิกคิว</span></div></li>
+      <li><div>บัญชีของฉัน<span>ข้อมูลบัญชี แจ้งเตือน เปลี่ยนรหัสผ่าน ออกจากระบบทุกอุปกรณ์</span></div></li>
+      <li><div>คู่มือผู้ดูแลระบบ<span>จัดการหนังสือ ผู้ใช้ รายการยืม คืนหนังสือ ส่งออก CSV บันทึกการทำงาน</span></div></li>
+      <li><div>การสำรองข้อมูล<span>สำรองอัตโนมัติและสั่งสำรองเอง</span></div></li>
+      <li><div>ความปลอดภัยและปัญหาที่พบบ่อย<span>ข้อควรรู้ คำถามที่พบบ่อย</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 1 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">1</span>ภาพรวมระบบ</h2>
+  <p>เว็บ <strong>jakkaphop book</strong> เป็นระบบห้องสมุดออนไลน์ ใช้ดูรายการหนังสือ ยืม-คืนหนังสือ
+  จองคิวหนังสือ และให้ผู้ดูแลจัดการข้อมูลได้จากหน้าเว็บเดียว</p>
+  <table>
+    <tr><th style="width:38%">สิ่งที่ทำได้</th><th>ต้องเข้าสู่ระบบหรือไม่</th></tr>
+    <tr><td>เปิดหน้าแรก ดูหนังสือแนะนำ เลือกดูหนังสือตามหมวดหมู่ ดูรายละเอียดหนังสือ</td><td>ไม่ต้อง (ดูได้ทุกคน)</td></tr>
+    <tr><td>ยืมหนังสือ คืนหนังสือ จองคิว</td><td>ต้องเข้าสู่ระบบ</td></tr>
+    <tr><td>ดูบัญชีของฉัน ประวัติการยืม การแจ้งเตือน เปลี่ยนรหัสผ่าน</td><td>ต้องเข้าสู่ระบบ</td></tr>
+    <tr><td>หน้าจัดการระบบ (สำหรับผู้ดูแล)</td><td>ต้องเข้าสู่ระบบเป็นผู้ดูแล</td></tr>
+  </table>
+  <div class="note"><strong>ข้อมูลเริ่มต้นของระบบ</strong>
+    มีหนังสือ 10 หมวดหมู่ หมวดละ 20 เล่ม รวม 200 เล่ม พร้อมปกไม่ซ้ำกัน ผู้ดูแลระบบเข้าหน้าจัดการได้ที่
+    <code>/admin.html</code> (ไม่มีปุ่มสำหรับผู้ดูแลแสดงในหน้าเว็บของผู้ใช้ทั่วไป)</div>
+  <h3>วิธีเปิดใช้งานระบบ (สำหรับผู้ดูแลเครื่องแม่ข่าย)</h3>
+  <ol class="steps">
+    <li>เปิดโฟลเดอร์โปรเจกต์ แล้วรันคำสั่ง <code>npm start</code> (หรือ <code>node server.js</code>)</li>
+    <li>เมื่อหน้าต่างแสดงข้อความว่า <strong>เปิดระบบแล้ว</strong> ให้เปิดเว็บเบราว์เซอร์ไปที่ที่อยู่ของระบบ</li>
+    <li>หากต้องการหยุดระบบ ให้กด <code>Ctrl + C</code> ที่หน้าต่างคำสั่ง</li>
+  </ol>
+  <p class="small">หมายเหตุ: ข้อมูลถูกเก็บในไฟล์ <code>library.db</code> ในโฟลเดอร์โปรเจกต์</p>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">2</span>การเข้าสู่ระบบและสมัครสมาชิก</h2>
+  <p>ปุ่ม <strong>เข้าสู่ระบบ</strong> และ <strong>สมัครสมาชิก</strong> อยู่ทางขวาบนของทุกหน้า</p>
+
+  <h3>2.1 สมัครสมาชิกใหม่</h3>
+  <ol class="steps">
+    <li>กดปุ่ม <strong>สมัครสมาชิก</strong> มุมขวาบน หรือกดปุ่มสมัครสมาชิกในหน้าแรก</li>
+    <li>กรอกข้อมูลให้ครบ: ชื่อ, นามสกุล, เลขที่บ้าน, เบอร์โทร, ที่อยู่, ชื่อผู้ใช้ และรหัสผ่าน</li>
+    <li>กดปุ่ม <strong>สมัครสมาชิก</strong> ระบบจะเข้าสู่ระบบให้ทันทีและพาไปหน้าหนังสือ</li>
+  </ol>
+  <table>
+    <tr><th style="width:34%">ช่องกรอก</th><th>ข้อกำหนด</th></tr>
+    <tr><td>ชื่อ / นามสกุล</td><td>ต้องกรอก ห้ามเว้นว่าง</td></tr>
+    <tr><td>เลขที่บ้าน / ที่อยู่</td><td>ต้องกรอก ใช้สำหรับข้อมูลติดต่อสมาชิก</td></tr>
+    <tr><td>เบอร์โทร</td><td>ต้องกรอก (เช่น 0812345678)</td></tr>
+    <tr><td>ชื่อผู้ใช้</td><td>อังกฤษหรือตัวเลข 3–30 ตัว ใช้สำหรับเข้าสู่ระบบ</td></tr>
+    <tr><td>รหัสผ่าน</td><td>อย่างน้อย 8 ตัวอักษร สูงสุด 72 ตัวอักษร</td></tr>
+  </table>
+  <div class="warn"><strong>ระวัง</strong>
+    หากกรอกข้อมูลไม่ครบหรือไม่ตรงตามข้อกำหนด ระบบจะแสดงข้อความแจ้งเตือนสีแดงเหนือฟอร์ม
+    ให้แก้ไขแล้วกดยืนยันอีกครั้ง</div>
+
+  <h3>2.2 เข้าสู่ระบบ</h3>
+  <ol class="steps">
+    <li>กดปุ่ม <strong>เข้าสู่ระบบ</strong> มุมขวาบน</li>
+    <li>กรอก <strong>ชื่อผู้ใช้</strong> และ <strong>รหัสผ่าน</strong> แล้วกด <strong>เข้าสู่ระบบ</strong></li>
+    <li>ระบบจะพาไปยังหน้าที่ยืม-คืนหนังสือให้ทันที</li>
+  </ol>
+  <p>เพื่อความปลอดภัย ระบบจำกัดการล็อกอินผิดพลาดไม่เกิน <strong>20 ครั้ง ต่อ 15 นาที</strong>
+  หากลองผิดบ่อยเกินไปต้องรอสักครู่แล้วจึงลองใหม่</p>
+
+  <h3>2.3 ออกจากระบบ</h3>
+  <p>กดที่ชื่อผู้ใช้มุมขวาบน แล้วเลือก <strong>ออกจากระบบ</strong> หากต้องการออกจากทุกอุปกรณ์พร้อมกัน
+  ให้ไปที่หน้า <strong>บัญชีของฉัน</strong> แล้วกดปุ่ม <strong>ออกจากระบบทุกอุปกรณ์</strong></p>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">3</span>หน้าแรกและการเลือกดูหนังสือ</h2>
+  <div class="two-col">
+    <div class="card">
+      <h4>แถบเมนูด้านซ้าย</h4>
+      <ul>
+        <li><strong>หน้าแรก</strong> — กลับสู่หน้าแรก</li>
+        <li><strong>ยืม-คืนหนังสือ</strong> — หน้าสำหรับยืมและคืนหนังสือ</li>
+        <li><strong>บัญชีของฉัน</strong> — ข้อมูลส่วนตัวและการตั้งค่า (แสดงเมื่อเข้าสู่ระบบแล้ว)</li>
+        <li><strong>จัดการหนังสือ</strong> — แสดงเฉพาะผู้ดูแลระบบ</li>
+        <li><strong>หมวดหมู่</strong> — เมนูแบบเลื่อนลงสำหรับเลือกหมวดหนังสือ</li>
+        <li><strong>ประวัติการยืม</strong> — รายการหนังสือที่เคยยืมพร้อมจำนวนวัน (แสดงเมื่อเข้าสู่ระบบ)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>ส่วนเนื้อหาหลัก</h4>
+      <ul>
+        <li><strong>หนังสือแนะนำ</strong> 3 เล่ม แสดงแบบการ์ดแนวนอนแถวละเล่ม</li>
+        <li><strong>ตัวเลขสรุประบบ</strong> จำนวนหนังสือ หมวดหมู่ และเล่มพร้อมให้ยืม</li>
+        <li><strong>ป้ายแจ้งเตือน</strong> สีแดงบนเมนู ยืม-คืนหนังสือ และ บัญชีของฉัน เมื่อมีรายการค้างหรือมีเรื่องต้องทราบ</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3.1 เลือกดูหนังสือตามหมวดหมู่</h3>
+  <ol class="steps">
+    <li>ที่แถบด้านซ้าย กดช่อง <strong>หมวดหมู่</strong> (ค่าเริ่มต้นคือ "แนะนำ")</li>
+    <li>เลือก <strong>ทั้งหมด</strong> หรือเลือกหมวดที่ต้องการจากรายการ พร้อมตัวเลขจำนวนเล่มในวงเล็บเล็ก ๆ</li>
+    <li>ระบบจะเลื่อนไปยังโซนรายการหนังสือและแสดงหนังสือในหมวดนั้นเป็นการ์ดGrid</li>
+  </ol>
+  <p>แต่ละการ์ดหนังสือจะแสดง ปกหนังสือ ชื่อเรื่อง ผู้แต่ง คำอธิบายสั้น ๆ สถานะ
+  (<span class="badge b-ok">ว่าง N เล่ม</span> หรือ <span class="badge b-bad">ถูกยืมหมด</span>)
+  จำนวนเล่มทั้งหมด และปุ่มการทำงาน</p>
+
+  <h3>3.2 ดูรายละเอียดหนังสือ</h3>
+  <p>กดปุ่ม <strong>ดูรายละเอียด</strong> ที่การ์ดหนังสือ หน้าต่างรายละเอียดจะแสดงปก ชื่อเรื่อง ผู้แต่ง
+  คำอธิบาย สถานะ เล่มคงเหลือ จำนวนเล่มที่กำลังถูกยืม และปุ่มยืม/จองคิว</p>
+  <p>ปิดหน้าต่างได้ด้วยปุ่ม <strong>×</strong> มุมขวาบน หรือกดปุ่ม <code>Esc</code> ที่แป้นพิมพ์</p>
+
+  <h3>3.3 ปุ่มยืมหนังสือและจองคิว</h3>
+  <table>
+    <tr><th style="width:30%">สถานะหนังสือ</th><th>ปุ่มที่แสดง</th><th>ผลลัพธ์</th></tr>
+    <tr><td><span class="badge b-ok">ว่าง</span> มีเล่มว่าง</td><td>ยืมหนังสือ</td><td>พาไปหน้ายืม-คืนพร้อมเลือกหนังสือเล่มนั้นให้</td></tr>
+    <tr><td><span class="badge b-bad">ถูกยืมหมด</span></td><td>จองคิว</td><td>เพิ่มชื่อเข้าคิวจองของหนังสือเล่มนั้น</td></tr>
+  </table>
+  <div class="note"><strong>ถ้ายังไม่เข้าสู่ระบบ</strong>
+    เมื่อกดปุ่มยืมหรือจองคิว ระบบจะพาไปหน้าเข้าสู่ระบบก่อน เมื่อล็อกอินแล้วจะกลับมาที่หน้าที่ต้องการต่อโดยอัตโนมัติ</div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">4</span>การยืมหนังสือ</h2>
+  <ol class="steps">
+    <li>ไปที่เมนู <strong>ยืม-คืนหนังสือ</strong> ทางแถบด้านซ้าย</li>
+    <li>ในช่อง <strong>หนังสือ</strong> เลือกเล่มที่ต้องการ (จะแสดงเฉพาะเล่มที่ยังมีว่าง พร้อมจำนวนเล่มว่าง)</li>
+    <li>เลือก <strong>ระยะเวลายืม</strong>: 7 วัน, 14 วัน หรือ 30 วัน</li>
+    <li>กดปุ่ม <strong>ยืนยันการยืม</strong></li>
+  </ol>
+  <p>เมื่อยืมสำเร็จ ระบบจะบันทึกวันที่ยืมและคำนวณ <strong>กำหนดคืน</strong> ให้อัตโนมัติ
+  และรายการจะแสดงในตาราง <strong>รายการยืมของฉัน</strong></p>
+  <h3>ความหมายของสถานะในรายการยืม</h3>
+  <table>
+    <tr><th style="width:32%">สถานะ</th><th>ความหมาย</th></tr>
+    <tr><td><span class="badge b-info">กำลังยืม</span></td><td>ยืมอยู่ระหว่างกำหนดคืน</td></tr>
+    <tr><td><span class="badge b-warn">รอตรวจสอบการคืน</span></td><td>ผู้ใช้กดคืนแล้ว รอผู้ดูแลยืนยัน</td></tr>
+    <tr><td><span class="badge b-bad">เลยกำหนด</span></td><td>เลยวันกำหนดคืนแล้วและยังไม่คืน</td></tr>
+    <tr><td><span class="badge b-ok">คืนแล้ว</span></td><td>ผู้ดูแลยืนยันการคืนเรียบร้อยแล้ว</td></tr>
+  </table>
+  <div class="warn"><strong>주의</strong>
+    ระบบจะให้ยืมได้เฉพาะหนังสือที่มีเล่มว่างเท่านั้น ถ้าเล่มถูกยืมหมดให้ใช้ปุ่ม <strong>จองคิว</strong> แทน</div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">5</span>การคืนหนังสือ</h2>
+  <p>การคืนหนังสือมี 2 ขั้นตอน คือ ผู้ใช้ส่งคำขอคืน และผู้ดูแลตรวจสอบยืนยัน</p>
+  <h3>ขั้นตอนฝั่งผู้ใช้</h3>
+  <ol class="steps">
+    <li>ไปที่เมนู <strong>ยืม-คืนหนังสือ</strong> แล้วหาเล่มที่ต้องการคืนในตาราง <strong>รายการยืมของฉัน</strong></li>
+    <li>กดปุ่ม <strong>คืนหนังสือ</strong> ในคอลัมน์จัดการ</li>
+    <li>สถานะจะเปลี่ยนเป็น <span class="badge b-warn">รอตรวจสอบการคืน</span> และไม่สามารถกดคืนซ้ำได้</li>
+  </ol>
+  <h3>ขั้นตอนฝั่งผู้ดูแล</h3>
+  <ol class="steps">
+    <li>เข้าหน้า <strong>จัดการหนังสือ</strong> เลื่อนไปที่ตาราง <strong>ประวัติการยืม-คืนทั้งหมด</strong></li>
+    <li>กรองรายการ <strong>รอตรวจสอบการคืน</strong> เพื่อหางานที่ต้องตรวจ</li>
+    <li>กด <strong>ยืนยันการคืน</strong> — สถานะเป็น <span class="badge b-ok">คืนแล้ว</span> และจำนวนเล่มจะถูกคืนเข้าชั้นอัตโนมัติ</li>
+    <li>หรือกด <strong>ปฏิเสธ</strong> หากหนังสือไม่ถูกส่งคืนจริง รายการจะกลับเป็นสถานะยืมตามเดิม</li>
+  </ol>
+  <div class="note"><strong>คิวจองจะถูกเลื่อนให้อัตโนมัติ</strong>
+    เมื่อยืนยันการคืนและหนังสือมีคนจองคิวอยู่ ระบบจะเลื่อนผู้จองคนแรกขึ้นเป็นสถานะ "พร้อมให้ยืม"</div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">6</span>การจองคิว</h2>
+  <p>จองคิวได้เมื่อหนังสือเล่มนั้น <strong>ถูกยืมหมด</strong> (ไม่มีเล่มว่าง)</p>
+  <h3>วิธีจองคิว</h3>
+  <ol class="steps">
+    <li>ที่หน้าแรก เลือกหมวดหมู่แล้วหาหนังสือที่ต้องการ</li>
+    <li>กดปุ่ม <strong>จองคิว</strong> ที่การ์ดหนังสือหรือในหน้าต่างรายละเอียด</li>
+    <li>ระบบจะแจ้งลำดับคิว เช่น "จองคิวแล้ว ลำดับที่ 1"</li>
+  </ol>
+  <h3>การดูและยกเลิกคิวจอง</h3>
+  <ul>
+    <li>ดูคิวจองได้ที่หน้า <strong>ยืม-คืนหนังสือ</strong> ส่วน <strong>คิวจองของฉัน</strong> หรือที่หน้า <strong>บัญชีของฉัน</strong></li>
+    <li>ป้าย <span class="badge b-warn">คิวที่ N</span> คือลำดับคิวของคุณ</li>
+    <li>เมื่อถึงคิวและมีเล่มว่าง ป้ายจะเปลี่ยนเป็น <span class="badge b-ok">พร้อมให้ยืม</span> และมีปุ่ม <strong>ยืมเลย</strong></li>
+    <li>กด <strong>ยกเลิก</strong> เพื่อยกเลิกคิวจองนั้นได้</li>
+  </ul>
+  <div class="note"><strong>ข้อจำกัดการจอง</strong>
+    ผู้ใช้ 1 คน จองหนังสือเล่มเดียวกันได้ครั้งละ 1 คิว และต้องยกเลิกหรือยืมให้เสร็จก่อนจึงจะจองซ้ำได้</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">7</span>บัญชีของฉัน</h2>
+  <p>เข้าถึงได้จากเมนู <strong>บัญชีของฉัน</strong> ทางแถบด้านซ้าย (แสดงเมื่อเข้าสู่ระบบแล้ว) ภายในหน้ามีส่วนประกอบดังนี้</p>
+  <h3>7.1 ข้อมูลบัญชี</h3>
+  <p>แสดงชื่อ-นามสกุล ชื่อผู้ใช้ บทบาท (ผู้ใช้ทั่วไป/ผู้ดูแล) และข้อมูลติดต่อจากตอนสมัครสมาชิก</p>
+  <h3>7.2 การแจ้งเตือน</h3>
+  <p>สรุปรายการที่ต้องสนใจ เช่น จำนวนหนังสือที่กำลังยืม หนังสือที่เลยกำหนด หรือรายการที่รอผู้ดูแลตรวจสอบ
+  ระบบจะแสดงตัวเลขแจ้งเตือนบนเมนูด้านซ้ายและอัปเดตให้อัตโนมัติเป็นระยะ</p>
+  <h3>7.3 เปลี่ยนรหัสผ่าน</h3>
+  <ol class="steps">
+    <li>กรอก <strong>รหัสผ่านเดิม</strong></li>
+    <li>กรอก <strong>รหัสผ่านใหม่</strong> (8–72 ตัวอักษร และต้องไม่ซ้ำกับรหัสเดิม)</li>
+    <li>กรอก <strong>ยืนยันรหัสผ่านใหม่</strong> ให้ตรงกัน</li>
+    <li>กด <strong>บันทึกรหัสผ่านใหม่</strong></li>
+  </ol>
+  <div class="warn"><strong>หลังเปลี่ยนรหัสผ่าน</strong>
+    ทุกอุปกรณ์ที่ล็อกอินค้างไว้จะถูกออกจากระบบ ต้องเข้าสู่ระบบด้วยรหัสใหม่</div>
+  <h3>7.4 ออกจากระบบทุกอุปกรณ์</h3>
+  <p>กดปุ่ม <strong>ออกจากระบบทุกอุปกรณ์</strong> ระบบจะทำให้ทุกเซสชันที่ล็อกอินอยู่หลุดออกทั้งหมด
+  เหมาะเมื่อสงสัยว่ามีคนอื่นใช้บัญชีของคุณ</p>
+  <h3>7.5 คิวจองของฉัน และ ประวัติการยืมย้อนหลัง</h3>
+  <p>ส่วน <strong>คิวจองของฉัน</strong> แสดงคิวทั้งหมดที่ยังใช้งานได้ พร้อมปุ่มยกเลิก
+  ส่วน <strong>ประวัติการยืมย้อนหลัง</strong> แสดงทุกครั้งที่เคยยืม ทั้งที่กำลังยืม รอตรวจสอบ คืนแล้ว และเลยกำหนด</p>
+  <div class="note"><strong>ลืมรหัสผ่าน?</strong>
+    ขณะนี้ระบบยังไม่มีฟังก์ชันลืมรหัสผ่านผ่านอีเมล เพราะยังไม่ได้เชื่อมต่อระบบอีเมล
+    หากลืมรหัสผ่าน ให้ติดต่อผู้ดูแลระบบเพื่อช่วยดำเนินการ</div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">8</span>คู่มือผู้ดูแลระบบ</h2>
+  <p>ผู้ดูแลระบบเข้าหน้าจัดการได้ที่ <code>/admin.html</code> โดยตรง (ไม่มีปุ่มลิงก์ในหน้าเว็บสำหรับผู้ใช้ทั่วไป)
+  และใช้งานได้เหมือนผู้ใช้ทั่วไปทุกอย่าง ไม่ต้องล็อกอินซ้ำ</p>
+  <div class="warn"><strong>ด้านความปลอดภัยของบัญชีผู้ดูแล</strong>
+    ควรเปลี่ยนรหัสผ่านเริ่มต้นทันทีที่หน้า <strong>บัญชีของฉัน → เปลี่ยนรหัสผ่าน</strong> และไม่บอกใคร</div>
+
+  <h3>8.1 หน้า "จัดการหนังสือ" (เมนูด้านซ้าย)</h3>
+  <p>หน้านี้แบ่งเป็น 5 ส่วนตามลำดับ ดังนี้</p>
+
+  <h4>ส่วนที่ 1: เพิ่มหนังสือใหม่</h4>
+  <p>กรอกข้อมูลหนังสือ ได้แก่ ชื่อหนังสือ, ผู้แต่ง, หมวดหมู่ (เลือกจากรายการหรือพิมพ์หมวดใหม่),
+  จำนวนเล่มทั้งหมด, คำอธิบายสั้น ๆ (ไม่เกิน 500 ตัวอักษร) และ URL รูปปก (ไม่ใส่ก็ได้) แล้วกด <strong>เพิ่มหนังสือ</strong></p>
+
+  <h4>ส่วนที่ 2: รายการหนังสือและสถานะหนังสือ</h4>
+  <ul>
+    <li><strong>ค้นหา</strong> — พิมพ์ชื่อหนังสือ/ผู้แต่ง/หมวดหมู่ในช่องค้นหา</li>
+    <li><strong>ตัวกรอง</strong> — ปุ่ม <em>ทั้งหมด / ว่างให้ยืม / มีคนยืมอยู่ / ถูกยืมหมด</em></li>
+    <li><strong>เรียงลำดับ</strong> — เลือกเรียงตามชื่อเรื่อง หมวดหมู่ จำนวนเล่ม หรือสถานะ</li>
+    <li><strong>แก้ไข</strong> — กดปุ่ม "แก้ไข" ข้อมูลจะถูกโหลดขึ้นฟอร์มด้านบน แก้เสร็จกด "บันทึกการแก้ไข"</li>
+    <li><strong>ลบ</strong> — กดปุ่ม "ลบ" แล้วยืนยัน (การลบหนังสือจะลบคิวจองของหนังสือเล่มนั้นไปด้วย)</li>
+  </ul>
+
+  <h4>ส่วนที่ 3: ประวัติการยืม-คืนทั้งหมด</h4>
+  <ul>
+    <li><strong>ค้นหา</strong> — ค้นหาชื่อผู้ยืมหรือชื่อหนังสือ</li>
+    <li><strong>ตัวกรองสถานะ</strong> — ทั้งหมด / กำลังยืม / รอตรวจสอบการคืน / เลยกำหนด / คืนแล้ว</li>
+    <li><strong>เรียงลำดับ</strong> — เลือกรูปแบบการเรียงรายการยืม</li>
+    <li><strong>ยืนยันการคืน</strong> หรือ <strong>ปฏิเสธ</strong> — สำหรับรายการที่ผู้ใช้ส่งคำขอคืน (สถานะรอตรวจสอบการคืน)</li>
+    <li><strong>ส่งออก CSV</strong> — ดาวน์โหลดรายการยืมทั้งหมดเป็นไฟล์ <code>.csv</code> เปิดได้ด้วย Excel</li>
+  </ul>
+
+  <h4>ส่วนที่ 4: จัดการผู้ใช้</h4>
+  <ul>
+    <li><strong>ค้นหา</strong> — ค้นหาชื่อ / ชื่อผู้ใช้ / เบอร์โทร</li>
+    <li><strong>ประวัติการยืม</strong> — ดูประวัติการยืมทั้งหมดของผู้ใช้คนนั้น</li>
+    <li><strong>ระงับ / เปิดใช้งาน</strong> — ระงับบัญชีผู้ใช้ที่ไม่ปฏิบัติตามกฎ (ผู้ถูกระงับจะไม่สามารถใช้งานได้) แล้วเปิดคืนได้ทุกเมื่อ</li>
+    <li><strong>ลบ</strong> — ลบบัญชีผู้ใช้ออกจากระบบ</li>
+    <li><strong>ส่งออก CSV</strong> — ดาวน์โหลดรายชื่อผู้ใช้ทั้งหมดเป็นไฟล์ <code>.csv</code></li>
+  </ul>
+
+  <h4>ส่วนที่ 5: บันทึกการทำงานของผู้ดูแล</h4>
+  <p>แสดงประวัติการทำงานของผู้ดูแล เช่น เพิ่ม/แก้/ลบหนังสือ ยืนยันหรือปฏิเสธการคืน
+  ระงับ/เปิดใช้/ลบผู้ใช้ พร้อมเวลาที่ทำรายการ ใช้ตรวจสอบย้อนหลังได้</p>
+  <p class="small">ไฟล์ CSV ทั้งสองแบบดาวน์โหลดได้เฉพาะผู้ดูแลระบบเท่านั้น และเปิดใน Excel แล้วอ่านภาษาไทยได้ถูกต้อง (มี BOM UTF-8)</p>
+</section>
+
+<!-- ================= 9 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">9</span>การสำรองข้อมูล</h2>
+  <p>ระบบสำรองฐานข้อมูลอัตโนมัติเป็นไฟล์ <code>.db</code> เก็บไว้ในโฟลเดอร์ <code>backups/</code>
+  โดยเก็บย้อนหลังไว้ <strong>7 ชุดล่าสุด</strong> และลบชุดเก่ากว่าให้อัตโนมัติ</p>
+  <ul>
+    <li><strong>สำรองอัตโนมัติ</strong> — ทำทุกครั้งที่เปิดเซิร์ฟเวอร์ และทุก 24 ชั่วโมงขณะเซิร์ฟเวอร์ทำงาน</li>
+    <li><strong>สำรองเองทันที</strong> — เปิดหน้าต่างคำสั่งที่โฟลเดอร์โปรเจกต์ แล้วรัน <code>npm run backup</code></li>
+  </ul>
+  <div class="tip"><strong>แนะนำ</strong>
+    ควรคัดลอกโฟลเดอร์ <code>backups/</code> ไปเก็บไว้ในที่อื่น (เช่น ไดรฟ์ USB หรือคลาวด์) เป็นระยะ
+    เพื่อป้องกันข้อมูลสูญหายหากเครื่องเสีย</div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="chapter">
+  <h2 class="chapter"><span class="num">10</span>ความปลอดภัยและปัญหาที่พบบ่อย</h2>
+  <h3>10.1 ข้อควรปฏิบัติด้านความปลอดภัย</h3>
+  <ul>
+    <li>ตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร ไม่ใช้รหัสซ้ำกับเว็บอื่น และไม่บอกรหัสกับผู้อื่น</li>
+    <li>ออกจากระบบทุกครั้งเมื่อใช้คอมพิวเตอร์ร่วมกับผู้อื่น</li>
+    <li>ผู้ดูแลระบบควรเปลี่ยนรหัสผ่านเริ่มต้น และตรวจสอบ <strong>บันทึกการทำงานของผู้ดูแล</strong> เป็นระยะ</li>
+    <li>ระบบจำกัดการล็อกอินผิดพลาด 20 ครั้งต่อ 15 นาที ต่อผู้ใช้หนึ่งรายการเชื่อมต่อ</li>
+    <li>เมื่อเปลี่ยนรหัสผ่านหรือกด "ออกจากระบบทุกอุปกรณ์" เซสชันเดิมทั้งหมดจะถูกตัดทันที</li>
+  </ul>
+
+  <h3>10.2 ปัญหาที่พบบ่อย</h3>
+  <table>
+    <tr><th style="width:42%">อาการ</th><th>วิธีแก้ไข</th></tr>
+    <tr><td>กดยืมแล้วเด้งไปหน้าเข้าสู่ระบบ</td><td>ยังไม่ได้ล็อกอิน หรือเซสชันหมดอายุ ให้เข้าสู่ระบบอีกครั้ง</td></tr>
+    <tr><td>เลือกหนังสือในหน้ายืมไม่เจอ</td><td>หนังสือเล่มนั้นถูกยืมหมดหรือไม่มีเล่มว่าง ให้ใช้การจองคิวจากหน้าแรก</td></tr>
+    <tr><td>ล็อกอินไม่ได้ แจ้งว่าลองผิดหลายครั้ง</td><td>รอประมาณ 15 นาทีแล้วลองอีกครั้ง หรือตรวจสอบชื่อผู้ใช้/รหัสผ่าน</td></tr>
+    <tr><td>กดคืนหนังสือไม่ได้ (ไม่มีปุ่ม)</td><td>รายการนั้นอยู่ในสถานะรอตรวจสอบการคืนหรือคืนแล้ว ต้องรอผู้ดูแลยืนยัน</td></tr>
+    <tr><td>หาเมนูจัดการหนังสือไม่เจอ</td><td>เมนูนี้แสดงเฉพาะบัญชีผู้ดูแล และเข้าได้โดยตรงที่ <code>/admin.html</code></td></tr>
+    <tr><td>ลืมรหัสผ่าน</td><td>ยังไม่มีระบบรีเซ็ตผ่านอีเมล ให้ติดต่อผู้ดูแลระบบ</td></tr>
+    <tr><td>เปิดไฟล์ CSV แล้วภาษาไทยเป็นตัวเพี้ยน</td><td>ใช้ Excel เวอร์ชันใหม่เปิดไฟล์โดยตรง ระบบใส่ BOM UTF-8 มาให้แล้ว</td></tr>
+    <tr><td>หลังรีสตาร์ตเซิร์ฟเวอร์ต้องล็อกอินใหม่</td><td>เป็นพฤติกรรมปกติของระบบ เซสชันจะถูกเก็บในหน่วยความจำของเซิร์ฟเวอร์</td></tr>
+  </table>
+
+  <h3>10.3 รายการหน้าทั้งหมดในระบบ</h3>
+  <table>
+    <tr><th style="width:42%">หน้า</th><th>ประโยชน์</th></tr>
+    <tr><td><code>index.html</code></td><td>หน้าแรก หนังสือแนะนำ หมวดหมู่ รายละเอียดหนังสือ</td></tr>
+    <tr><td><code>loans.html</code></td><td>ยืม-คืนหนังสือ และคิวจองของฉัน</td></tr>
+    <tr><td><code>account.html</code></td><td>บัญชีของฉัน แจ้งเตือน เปลี่ยนรหัสผ่าน ประวัติย้อนหลัง</td></tr>
+    <tr><td><code>login.html</code> / <code>register.html</code></td><td>เข้าสู่ระบบ / สมัครสมาชิก</td></tr>
+    <tr><td><code>admin.html</code></td><td>หน้าจัดการสำหรับผู้ดูแลระบบ</td></tr>
+    <tr><td><code>404.html</code></td><td>หน้าแจ้งเมื่อไม่พบหน้าที่ต้องการ</td></tr>
+  </table>
+
+  <div class="footer-note">jakkaphop book — คู่มือการใช้งานระบบฉบับสมบูรณ์ · จัดทำเมื่อธันวาคม 2569</div>
+</section>
+
+</body>
+</html>

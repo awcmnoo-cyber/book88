@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ยืม-คืนหนังสือ | jakkaphop book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="container">
+    <div class="panel">
+      <h2>ยืมหนังสือ</h2>
+      <p class="muted small">เลือกหนังสือที่ต้องการยืม ระบบจะบันทึกวันที่ยืมและกำหนดวันที่ต้องคืนให้</p>
+      <form id="borrowForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="book_id">หนังสือ</label>
+            <select id="book_id" name="book_id" required>
+              <option value="">-- กำลังโหลดรายการหนังสือ --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="days">ระยะเวลายืม</label>
+            <select id="days" name="days">
+              <option value="7" selected>7 วัน</option>
+              <option value="14">14 วัน</option>
+              <option value="30">30 วัน</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="borrowBtn">ยืนยันการยืม</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h2>รายการยืมของฉัน</h2>
+        <span class="muted small" id="countText"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>หนังสือ</th>
+              <th>วันที่ยืม</th>
+              <th>กำหนดคืน</th>
+              <th>วันที่คืน</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="loanRows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>ยังไม่มีรายการยืม</p>
+    </div>
+
+    <div class="panel" id="reservations">
+      <div class="section-head">
+        <h2>คิวจองของฉัน</h2>
+        <span class="muted small" id="resCount"></span>
+      </div>
+      <div id="resList" class="res-list"></div>
+      <p id="resEmpty" class="empty" hidden>ยังไม่มีคิวจอง (หนังสือที่ถูกยืมหมด กด "จองคิว" ได้จากหน้าแรก)</p>
+      <p class="muted small">ประวัติการยืมย้อนหลังดูได้ที่ <a href="account.html">บัญชีของฉัน</a></p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const me = await getMe();
+      if (!me) {
+        const here = 'loans.html' + location.search;
+        location.href = 'login.html?next=' + encodeURIComponent(here);
+        return;
+      }
+      await renderHeader('loans', me);
+
+      const form = document.getElementById('borrowForm');
+      const bookSelect = document.getElementById('book_id');
+      const borrowBtn = document.getElementById('borrowBtn');
+      const rows = document.getElementById('loanRows');
+      const empty = document.getElementById('empty');
+      const countText = document.getElementById('countText');
+      const resList = document.getElementById('resList');
+      const resEmpty = document.getElementById('resEmpty');
+      const resCount = document.getElementById('resCount');
+      const statusInfo = {
+        borrowed: ['กำลังยืม', 'badge-info'],
+        pending: ['รอตรวจสอบการคืน', 'badge-warn'],
+        overdue: ['เลยกำหนด', 'badge-bad'],
+        returned: ['คืนแล้ว', 'badge-ok']
+      };
+
+      async function loadBooks() {
+        try {
+          const { books } = await api('/api/books');
+          const available = books.filter((b) => b.available_copies > 0);
+          bookSelect.innerHTML = available.length
+            ? '<option value="">-- เลือกหนังสือ --</option>' +
+              available
+                .map((b) => `<option value="${b.id}">${escapeHtml(b.title)} — ${escapeHtml(b.author)} (ว่าง ${b.available_copies} เล่ม)</option>`)
+                .join('')
+            : '<option value="">-- ตอนนี้ไม่มีหนังสือว่างให้ยืม --</option>';
+          borrowBtn.disabled = available.length === 0;
+
+          const preselect = new URLSearchParams(location.search).get('book');
+          if (preselect && available.some((b) => String(b.id) === preselect)) {
+            bookSelect.value = preselect;
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      async function loadLoans() {
+        try {
+          const { loans } = await api('/api/loans/me');
+          countText.textContent = loans.length + ' รายการ';
+          empty.hidden = loans.length > 0;
+          rows.innerHTML = loans
+            .map((l) => {
+              const [label, cls] = statusInfo[l.status] || [l.status, 'badge-info'];
+              const canReturn = !l.returned_at && l.status !== 'pending';
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(l.title)}</strong><br><span class="muted small">${escapeHtml(l.author)}</span></td>
+                  <td>${formatDate(l.borrowed_at)}</td>
+                  <td>${formatDate(l.due_at)}</td>
+                  <td>${l.returned_at ? formatDate(l.returned_at) : l.status === 'pending' ? 'รอตรวจสอบ' : '-'}</td>
+                  <td><span class="badge ${cls}">${label}</span></td>
+                  <td>
+                    ${l.returned_at
+                      ? '<span class="muted small">-</span>'
+                      : l.status === 'pending'
+                        ? '<span class="badge badge-warn">รอผู้ดูแลยืนยัน</span>'
+                        : `<button class="btn btn-ghost btn-sm" type="button" data-return="${l.id}">คืนหนังสือ</button>`}
+                  </td>
+                </tr>`;
+            })
+            .join('');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      async function loadReservations() {
+        try {
+          const { reservations } = await api('/api/reservations/me');
+          resCount.textContent = reservations.length + ' รายการ';
+          resEmpty.hidden = reservations.length > 0;
+          resList.innerHTML = reservations
+            .map((r) => {
+              const ready = r.status === 'ready';
+              const borrowBtn =
+                r.available_copies > 0
+                  ? `<a class="btn btn-primary btn-sm" href="loans.html?book=${r.book_id}">ยืมเลย</a>`
+                  : '';
+              return `
+                <div class="res-item">
+                  <div class="res-info">
+                    <strong>${escapeHtml(r.title)}</strong>
+                    <span class="muted small">${escapeHtml(r.author)} · จองเมื่อ ${formatDateTime(r.created_at)}</span>
+                  </div>
+                  <div class="res-actions">
+                    <span class="badge ${ready ? 'badge-ok' : 'badge-warn'}">${ready ? 'พร้อมให้ยืม' : 'คิวที่ ' + r.position}</span>
+                    ${borrowBtn}
+                    <button class="btn btn-ghost btn-sm" type="button" data-cancel-res="${r.id}">ยกเลิก</button>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      resList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-cancel-res]');
+        if (!btn) return;
+        if (!confirm('ยกเลิกคิวจองนี้ใช่ไหม?')) return;
+        btn.disabled = true;
+        try {
+          await api('/api/reservations/' + btn.dataset.cancelRes, { method: 'DELETE' });
+          showToast('ยกเลิกคิวจองแล้ว');
+          await loadReservations();
+        } catch (err) {
+          showToast(err.message, 'error');
+          btn.disabled = false;
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!bookSelect.value) {
+          showToast('กรุณาเลือกหนังสือก่อน', 'error');
+          return;
+        }
+        borrowBtn.disabled = true;
+        try {
+          await api('/api/loans', {
+            method: 'POST',
+            body: JSON.stringify({ book_id: Number(bookSelect.value), days: Number(form.days.value) })
+          });
+          showToast('ยืมหนังสือเรียบร้อยแล้ว');
+          history.replaceState(null, '', 'loans.html');
+          await Promise.all([loadBooks(), loadLoans(), loadReservations()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          if (err.status === 401) {
+            location.href = 'login.html?next=' + encodeURIComponent('loans.html');
+          }
+        } finally {
+          borrowBtn.disabled = false;
+        }
+      });
+
+      rows.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-return]');
+        if (!btn) return;
+        btn.disabled = true;
+        try {
+          await api('/api/loans/' + btn.dataset.return + '/return', { method: 'PUT' });
+          showToast('ส่งคำขอคืนหนังสือแล้ว รอผู้ดูแลตรวจสอบ');
+          await Promise.all([loadBooks(), loadLoans()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          btn.disabled = false;
+        }
+      });
+
+      await Promise.all([loadBooks(), loadLoans(), loadReservations()]);
+    })();
+  </script>
+</body>
+</html>

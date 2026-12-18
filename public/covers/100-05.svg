@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="ปกหนังสือ คิดอย่างเป็นระบบ">
+  <defs>
+    <linearGradient id="g10005" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(8 .5 .5)">
+      <stop offset="0%" stop-color="hsl(304, 44%, 42%)"/>
+      <stop offset="100%" stop-color="hsl(330, 52%, 42%)"/>
+    </linearGradient>
+    <linearGradient id="g10005s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".45"/>
+    </linearGradient>
+    <clipPath id="g10005c"><rect width="600" height="800" rx="0"/></clipPath>
+  </defs>
+  <g clip-path="url(#g10005c)">
+    <rect width="600" height="800" fill="url(#g10005)"/>
+    <g fill="#fff" fill-opacity="0.09000000000000001"><path d="M-20 60 L150 -10 L320 60 L490 -10 L660 60 V860 H-20 Z"/><path d="M-20 180 L150 110 L320 180 L490 110 L660 180 V860 H-20 Z"/><path d="M-20 300 L150 230 L320 300 L490 230 L660 300 V860 H-20 Z"/><path d="M-20 420 L150 350 L320 420 L490 350 L660 420 V860 H-20 Z"/><path d="M-20 540 L150 470 L320 540 L490 470 L660 540 V860 H-20 Z"/><path d="M-20 660 L150 590 L320 660 L490 590 L660 660 V860 H-20 Z"/><path d="M-20 780 L150 710 L320 780 L490 710 L660 780 V860 H-20 Z"/></g>
+    <rect width="600" height="800" fill="url(#g10005s)"/>
+    <rect x="22" y="22" width="556" height="756" rx="18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+
+    <text x="50" y="68" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="19" font-weight="700" letter-spacing="2.4" fill="#fff" fill-opacity=".9">PHILOSOPHY &amp; PSYCHOLOGY</text>
+
+    <g transform="translate(366,44) scale(1.68)" fill="#fff" fill-opacity="0.92" stroke="#fff" stroke-opacity="0.92"><circle cx="50" cy="44" r="28" fill="none" stroke-width="6"/><path d="M50 26v36M38 44h24" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M24 84c8-10 44-10 52 0" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+
+    <text x="300" y="468" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="54" font-weight="800" fill="#ffffff">คิดอย่างเป็นระบบ</text>
+    <text x="300" y="510" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="25" font-weight="500" fill="#fff" fill-opacity=".9">กองบรรณาธิการ</text>
+
+    <text x="300" y="764" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="16" font-weight="600" letter-spacing="1.6" fill="#fff" fill-opacity=".75">JAKKAPHOP BOOK · 05</text>
+  </g>
+</svg>

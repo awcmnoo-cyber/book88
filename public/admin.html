@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบผู้ดูแล | jakkaphop book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="container">
+    <div class="page-head">
+      <span class="eyebrow eyebrow-dark">ผู้ดูแลระบบ</span>
+      <h2>ระบบจัดการห้องสมุด</h2>
+      <p class="muted small">จัดการหนังสือ ผู้ใช้งาน ดูสถานะหนังสือ/ผู้ใช้ และประวัติการยืม-คืนทั้งหมด</p>
+    </div>
+
+    <div class="admin-stats" id="statCards"></div>
+
+    <div class="panel">
+      <h2 id="formTitle">เพิ่มหนังสือใหม่</h2>
+      <form id="bookForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="title">ชื่อหนังสือ</label>
+            <input class="input" id="title" name="title" type="text" required>
+          </div>
+          <div class="field">
+            <label for="author">ผู้แต่ง</label>
+            <input class="input" id="author" name="author" type="text" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="category">หมวดหมู่</label>
+            <input class="input" id="category" name="category" type="text" list="categoryList" placeholder="เลือกหรือพิมพ์หมวดใหม่">
+            <datalist id="categoryList">
+              <option value="คอมพิวเตอร์ ความรู้ทั่วไป และบรรณารักษศาสตร์"></option>
+              <option value="ปรัชญา และจิตวิทยา"></option>
+              <option value="ศาสนา"></option>
+              <option value="สังคมศาสตร์ การเมือง และกฎหมาย"></option>
+              <option value="ภาษาศาสตร์"></option>
+              <option value="วิทยาศาสตร์"></option>
+              <option value="เทคโนโลยี และวิทยาศาสตร์ประยุกต์"></option>
+              <option value="ศิลปะ และบันเทิง"></option>
+              <option value="วรรณคดี"></option>
+              <option value="ภูมิศาสตร์ และประวัติศาสตร์"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="total_copies">จำนวนเล่มทั้งหมด</label>
+            <input class="input" id="total_copies" name="total_copies" type="number" min="1" max="1000" value="1" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">คำอธิบายสั้น ๆ</label>
+          <textarea id="description" name="description" rows="2" maxlength="500" placeholder="เช่น เรื่องย่อสั้น ๆ ของหนังสือเล่มนี้"></textarea>
+        </div>
+        <div class="field">
+          <label for="cover">รูปปก (URL รูปภาพ ไม่ใส่ก็ได้)</label>
+          <input class="input" id="cover" name="cover" type="text" placeholder="/covers/000-01.svg">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="submitBtn">เพิ่มหนังสือ</button>
+          <button class="btn btn-ghost" type="button" id="cancelBtn" hidden>ยกเลิกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="booksPanel">
+      <div class="section-head">
+        <h2>รายการหนังสือและสถานะหนังสือ</h2>
+        <span class="muted small" id="countText"></span>
+      </div>
+      <div class="table-tools">
+        <input class="input" id="bookSearch" type="search" placeholder="ค้นหาชื่อหนังสือ / ผู้แต่ง / หมวดหมู่">
+        <select class="input sort-select" id="bookSort" aria-label="เรียงลำดับหนังสือ">
+          <option value="default">เรียง: ตามหมวดหมู่</option>
+          <option value="newest">เพิ่มล่าสุดก่อน</option>
+          <option value="oldest">เพิ่มเก่าสุดก่อน</option>
+          <option value="title">ชื่อ ก-ฮ</option>
+          <option value="available">ว่างมากสุด</option>
+        </select>
+        <div class="chip-group" id="bookFilters">
+          <button type="button" class="chip active" data-book-filter="all">ทั้งหมด</button>
+          <button type="button" class="chip" data-book-filter="available">ว่างให้ยืม</button>
+          <button type="button" class="chip" data-book-filter="borrowed">มีคนยืมอยู่</button>
+          <button type="button" class="chip" data-book-filter="out">ถูกยืมหมด</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>หนังสือ</th>
+              <th>หมวดหมู่</th>
+              <th>สถานะหนังสือ</th>
+              <th>ผู้ยืมตอนนี้</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="bookRows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>ไม่พบหนังสือตามเงื่อนไข</p>
+    </div>
+
+    <div class="panel" id="loansPanel">
+      <div class="section-head">
+        <h2>ประวัติการยืม-คืนทั้งหมด</h2>
+        <div class="head-tools">
+          <span class="muted small" id="loanCount"></span>
+          <a class="btn btn-ghost btn-sm" href="/api/admin/export/loans.csv" download>ส่งออกรายการยืม (CSV)</a>
+        </div>
+      </div>
+      <div class="table-tools">
+        <input class="input" id="loanSearch" type="search" placeholder="ค้นหาชื่อผู้ยืม / ชื่อหนังสือ">
+        <select class="input sort-select" id="loanSort" aria-label="เรียงลำดับรายการยืม">
+          <option value="newest">เรียง: ล่าสุดก่อน</option>
+          <option value="oldest">เก่าสุดก่อน</option>
+          <option value="due">กำหนดคืนใกล้สุด</option>
+        </select>
+        <div class="chip-group" id="loanFilters">
+          <button type="button" class="chip active" data-loan-filter="all">ทั้งหมด</button>
+          <button type="button" class="chip" data-loan-filter="borrowed">กำลังยืม</button>
+          <button type="button" class="chip" data-loan-filter="pending">รอตรวจสอบการคืน</button>
+          <button type="button" class="chip" data-loan-filter="overdue">เลยกำหนด</button>
+          <button type="button" class="chip" data-loan-filter="returned">คืนแล้ว</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้ยืม</th>
+              <th>หนังสือ</th>
+              <th>เวลาเริ่มยืม</th>
+              <th>กำหนดคืน</th>
+              <th>เวลาที่คืน</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="loanRows"></tbody>
+        </table>
+      </div>
+      <p id="loanEmpty" class="empty" hidden>ไม่พบรายการยืมตามเงื่อนไข</p>
+    </div>
+
+    <div class="panel" id="usersPanel">
+      <div class="section-head">
+        <h2>จัดการผู้ใช้</h2>
+        <div class="head-tools">
+          <span class="muted small" id="userCount"></span>
+          <a class="btn btn-ghost btn-sm" href="/api/admin/export/users.csv" download>ส่งออกรายชื่อผู้ใช้ (CSV)</a>
+        </div>
+      </div>
+      <div class="table-tools">
+        <input class="input" id="userSearch" type="search" placeholder="ค้นหาชื่อ / ชื่อผู้ใช้ / เบอร์โทร">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้ใช้</th>
+              <th>ที่อยู่</th>
+              <th>เบอร์โทร</th>
+              <th>สถานะผู้ใช้</th>
+              <th>ยืมอยู่ / ประวัติ</th>
+              <th>ยืมล่าสุด</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+      <p id="userEmpty" class="empty" hidden>ไม่พบผู้ใช้ตามเงื่อนไข</p>
+    </div>
+
+    <div class="panel" id="auditPanel">
+      <div class="section-head">
+        <h2>บันทึกการทำงานของผู้ดูแล</h2>
+        <span class="muted small" id="auditCount"></span>
+      </div>
+      <div class="audit-list" id="auditList"></div>
+      <p id="auditEmpty" class="empty" hidden>ยังไม่มีบันทึกการทำงาน</p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const me = await getMe();
+      if (!me) {
+        location.href = 'login.html?next=' + encodeURIComponent('admin.html');
+        return;
+      }
+      if (me.role !== 'admin') {
+        location.href = 'index.html';
+        return;
+      }
+      await renderHeader('admin', me);
+
+      const form = document.getElementById('bookForm');
+      const formTitle = document.getElementById('formTitle');
+      const submitBtn = document.getElementById('submitBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const rows = document.getElementById('bookRows');
+      const empty = document.getElementById('empty');
+      const countText = document.getElementById('countText');
+      const statCards = document.getElementById('statCards');
+      const loanRows = document.getElementById('loanRows');
+      const loanEmpty = document.getElementById('loanEmpty');
+      const loanCount = document.getElementById('loanCount');
+      const userRows = document.getElementById('userRows');
+      const userEmpty = document.getElementById('userEmpty');
+      const userCount = document.getElementById('userCount');
+      const bookSearch = document.getElementById('bookSearch');
+      const loanSearch = document.getElementById('loanSearch');
+      const userSearch = document.getElementById('userSearch');
+      const bookSort = document.getElementById('bookSort');
+      const loanSort = document.getElementById('loanSort');
+      const auditList = document.getElementById('auditList');
+      const auditEmpty = document.getElementById('auditEmpty');
+      const auditCount = document.getElementById('auditCount');
+
+      let editingId = null;
+      let booksList = [];
+      let loansList = [];
+      let usersList = [];
+      let bookFilter = 'all';
+      let loanFilter = 'all';
+
+      const statusInfo = {
+        borrowed: ['กำลังยืม', 'badge-info'],
+        pending: ['รอตรวจสอบการคืน', 'badge-warn'],
+        overdue: ['เลยกำหนด', 'badge-bad'],
+        returned: ['คืนแล้ว', 'badge-ok']
+      };
+
+      function resetForm() {
+        editingId = null;
+        form.reset();
+        form.total_copies.value = 1;
+        formTitle.textContent = 'เพิ่มหนังสือใหม่';
+        submitBtn.textContent = 'เพิ่มหนังสือ';
+        cancelBtn.hidden = true;
+      }
+
+      async function loadStats() {
+        try {
+          const s = await api('/api/admin/stats');
+          statCards.innerHTML = `
+            <div class="stat-card"><span>หนังสือ</span><strong>${s.books}</strong><small>${s.totalCopies} เล่ม ในระบบ</small></div>
+            <div class="stat-card"><span>ว่างให้ยืม</span><strong>${s.availableCopies}</strong><small>เล่ม</small></div>
+            <div class="stat-card"><span>สมาชิก</span><strong>${s.users}</strong><small>ถูกระงับ ${s.suspendedUsers || 0} บัญชี</small></div>
+            <div class="stat-card"><span>กำลังยืม</span><strong>${s.activeLoans}</strong><small>รอตรวจสอบการคืน ${s.pendingReturns || 0} · เลยกำหนด ${s.overdueLoans}</small></div>
+            <div class="stat-card"><span>คืนแล้ว</span><strong>${s.returnedLoans}</strong><small>รายการ</small></div>`;
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      async function loadBooks() {
+        try {
+          const { books } = await api('/api/books');
+          booksList = books;
+          renderBookRows();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      function renderBookRows() {
+        // นับผู้ยืมที่ยังไม่คืนของแต่ละเล่ม จากรายการยืมทั้งหมด
+        const borrowers = {};
+        loansList.filter((l) => !l.returned_at).forEach((l) => {
+          (borrowers[l.book_id] = borrowers[l.book_id] || []).push(l);
+        });
+        const q = (bookSearch.value || '').trim().toLowerCase();
+        const list = booksList.filter((b) => {
+          const active = borrowers[b.id] || [];
+          if (bookFilter === 'available' && b.available_copies <= 0) return false;
+          if (bookFilter === 'borrowed' && active.length === 0) return false;
+          if (bookFilter === 'out' && b.available_copies > 0) return false;
+          if (q) {
+            const hay = `${b.title} ${b.author} ${b.category || ''} ${b.description || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // เรียงลำดับตามที่เลือก
+        const sorted = list.slice();
+        if (bookSort.value === 'newest') sorted.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id);
+        else if (bookSort.value === 'oldest') sorted.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.id - b.id);
+        else if (bookSort.value === 'title') sorted.sort((a, b) => String(a.title).localeCompare(String(b.title), 'th'));
+        else if (bookSort.value === 'available') sorted.sort((a, b) => b.available_copies - a.available_copies);
+
+        countText.textContent = sorted.length + ' / ' + booksList.length + ' รายการ';
+        empty.hidden = sorted.length > 0;
+        rows.innerHTML = sorted.map((b) => {
+          const active = borrowers[b.id] || [];
+          const out = b.available_copies <= 0;
+          const partial = active.length > 0 && !out;
+          const statusBadge = out
+            ? '<span class="badge badge-bad">ถูกยืมหมด</span>'
+            : partial
+              ? '<span class="badge badge-info">มีคนยืมอยู่</span>'
+              : '<span class="badge badge-ok">ว่างให้ยืม</span>';
+          const who = active.length
+            ? active.map((l) => `${escapeHtml(l.first_name)} ${escapeHtml(l.last_name)} <span class="muted small">(${l.status === 'pending' ? 'รอตรวจสอบการคืน' : l.status === 'overdue' ? 'เลยกำหนด' : 'ถึง ' + formatDate(l.due_at)})</span>`).join('<br>')
+            : '<span class="muted small">-</span>';
+          return `
+            <tr>
+              <td>
+                <div class="book-cell">
+                  ${b.cover
+                    ? `<img class="thumb" src="${escapeHtml(b.cover)}" alt="" loading="lazy">`
+                    : '<div class="thumb thumb-empty">📘</div>'}
+                  <div>
+                    <strong>${escapeHtml(b.title)}</strong>
+                    <p class="desc">${escapeHtml(b.author)}</p>
+                  </div>
+                </div>
+              </td>
+              <td>${escapeHtml(b.category || 'ทั่วไป')}</td>
+              <td>
+                ${statusBadge}
+                <div class="muted small" style="margin-top:4px">ว่าง ${b.available_copies} / ${b.total_copies} เล่ม</div>
+              </td>
+              <td>${who}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-ghost btn-sm" type="button" data-edit="${b.id}">แก้ไข</button>
+                  <button class="btn btn-danger btn-sm" type="button" data-delete="${b.id}">ลบ</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      async function loadLoans() {
+        try {
+          const { loans } = await api('/api/loans');
+          loansList = loans;
+          renderLoanRows();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      function renderLoanRows() {
+        const q = (loanSearch.value || '').trim().toLowerCase();
+        const list = loansList.filter((l) => {
+          if (loanFilter !== 'all' && l.status !== loanFilter) return false;
+          if (q) {
+            const hay = `${l.first_name} ${l.last_name} ${l.username} ${l.title} ${l.author}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const sortedLoans = list.slice();
+        if (loanSort.value === 'oldest') sortedLoans.sort((a, b) => String(a.borrowed_at).localeCompare(String(b.borrowed_at)));
+        else if (loanSort.value === 'due') sortedLoans.sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
+        else sortedLoans.sort((a, b) => String(b.borrowed_at).localeCompare(String(a.borrowed_at)));
+
+        loanCount.textContent = sortedLoans.length + ' / ' + loansList.length + ' รายการ';
+        loanEmpty.hidden = sortedLoans.length > 0;
+        loanRows.innerHTML = sortedLoans.map((l) => {
+          const [label, cls] = statusInfo[l.status] || [l.status, 'badge-info'];
+          return `
+            <tr>
+              <td><strong>${escapeHtml(l.first_name)} ${escapeHtml(l.last_name)}</strong><br><span class="muted small">@${escapeHtml(l.username)}</span></td>
+              <td><strong>${escapeHtml(l.title)}</strong><br><span class="muted small">${escapeHtml(l.author)}</span></td>
+              <td>${formatDateTime(l.borrowed_at)}</td>
+              <td>${formatDateTime(l.due_at)}</td>
+              <td>${l.returned_at ? formatDateTime(l.returned_at) : '-'}</td>
+              <td><span class="badge ${cls}">${label}</span>${l.status === 'pending' && l.return_requested_at ? `<div class="muted small" style="margin-top:4px">ส่งคำขอ ${formatDateTime(l.return_requested_at)}</div>` : ''}</td>
+              <td>
+                ${l.status === 'pending'
+                  ? `<div class="actions-cell">
+                       <button class="btn btn-primary btn-sm" type="button" data-confirm-return="${l.id}">ยืนยันการคืน</button>
+                       <button class="btn btn-ghost btn-sm" type="button" data-reject-return="${l.id}">ปฏิเสธ</button>
+                     </div>`
+                  : '<span class="muted small">-</span>'}
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      async function loadUsers() {
+        try {
+          const { users } = await api('/api/admin/users');
+          usersList = users;
+          renderUserRows();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      function renderUserRows() {
+        const members = usersList.filter((u) => u.role !== 'admin');
+        const q = (userSearch.value || '').trim().toLowerCase();
+        const list = members.filter((u) => {
+          if (!q) return true;
+          return `${u.first_name} ${u.last_name} ${u.username} ${u.phone} ${u.house_no} ${u.address}`.toLowerCase().includes(q);
+        });
+
+        userCount.textContent = list.length + ' / ' + members.length + ' คน';
+        userEmpty.hidden = list.length > 0;
+        userRows.innerHTML = list.map((u) => {
+          const suspended = u.status === 'suspended';
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</strong>
+                <br><span class="muted small">@${escapeHtml(u.username)} · สมัคร ${formatDate(u.created_at)}</span>
+              </td>
+              <td>${escapeHtml(u.house_no)} ${escapeHtml(u.address)}</td>
+              <td>${escapeHtml(u.phone)}</td>
+              <td>
+                <span class="badge ${suspended ? 'badge-bad' : 'badge-ok'}">${suspended ? 'ถูกระงับ' : 'ใช้งาน'}</span>
+                ${u.overdue_loans > 0 ? `<div class="muted small" style="margin-top:4px">เลยกำหนด ${u.overdue_loans} รายการ</div>` : ''}
+              </td>
+              <td>${u.active_loans} / ${u.total_loans} ครั้ง</td>
+              <td>${u.last_borrowed_at ? formatDateTime(u.last_borrowed_at) : '-'}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-ghost btn-sm" type="button" data-history="${escapeHtml(u.username)}">ประวัติการยืม</button>
+                  <button class="btn ${suspended ? 'btn-primary' : 'btn-ghost'} btn-sm" type="button" data-toggle-user="${u.id}" data-status="${u.status}">${suspended ? 'เปิดใช้งาน' : 'ระงับ'}</button>
+                  <button class="btn btn-danger btn-sm" type="button" data-delete-user="${u.id}">ลบ</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      async function loadAudit() {
+        try {
+          const { logs } = await api('/api/admin/audit?limit=100');
+          auditCount.textContent = logs.length + ' รายการล่าสุด';
+          auditEmpty.hidden = logs.length > 0;
+          auditList.innerHTML = logs
+            .map(
+              (g) => `
+                <div class="audit-item">
+                  <div><strong>${escapeHtml(g.action)}</strong> <span class="muted small">${escapeHtml(g.detail)}</span></div>
+                  <div class="muted small">@${escapeHtml(g.username)} · ${formatDateTime(g.created_at)}</div>
+                </div>`
+            )
+            .join('');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      async function loadAll() {
+        await Promise.all([loadStats(), loadBooks(), loadLoans(), loadUsers(), loadAudit()]);
+        // วาดตารางอีกครั้งให้สถานะหนังสือ/ผู้ใช้ใช้ข้อมูลล่าสุดร่วมกัน
+        renderBookRows();
+        renderLoanRows();
+        renderUserRows();
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+          title: form.title.value,
+          author: form.author.value,
+          category: form.category.value,
+          description: form.description.value,
+          cover: form.cover.value,
+          total_copies: Number(form.total_copies.value)
+        };
+        submitBtn.disabled = true;
+        try {
+          if (editingId) {
+            await api('/api/books/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
+            showToast('บันทึกการแก้ไขแล้ว');
+          } else {
+            await api('/api/books', { method: 'POST', body: JSON.stringify(body) });
+            showToast('เพิ่มหนังสือแล้ว');
+          }
+          resetForm();
+          await loadAll();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      cancelBtn.addEventListener('click', resetForm);
+
+      rows.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit]');
+        const delBtn = e.target.closest('[data-delete]');
+
+        if (editBtn) {
+          const book = booksList.find((b) => b.id === Number(editBtn.dataset.edit));
+          if (!book) return;
+          editingId = book.id;
+          form.title.value = book.title;
+          form.author.value = book.author;
+          form.category.value = book.category || '';
+          form.description.value = book.description || '';
+          form.cover.value = book.cover || '';
+          form.total_copies.value = book.total_copies;
+          formTitle.textContent = 'แก้ไขหนังสือ #' + book.id;
+          submitBtn.textContent = 'บันทึกการแก้ไข';
+          cancelBtn.hidden = false;
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        if (delBtn) {
+          const id = Number(delBtn.dataset.delete);
+          const book = booksList.find((b) => b.id === id);
+          if (!confirm(`ลบหนังสือ "${book ? book.title : id}" ใช่ไหม?`)) return;
+          try {
+            await api('/api/books/' + id, { method: 'DELETE' });
+            showToast('ลบหนังสือแล้ว');
+            if (editingId === id) resetForm();
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+      });
+
+      userRows.addEventListener('click', async (e) => {
+        const historyBtn = e.target.closest('[data-history]');
+        const toggleBtn = e.target.closest('[data-toggle-user]');
+        const delBtn = e.target.closest('[data-delete-user]');
+
+        if (historyBtn) {
+          loanSearch.value = historyBtn.dataset.history;
+          loanFilter = 'all';
+          document.querySelectorAll('#loanFilters .chip').forEach((c) => c.classList.toggle('active', c.dataset.loanFilter === 'all'));
+          renderLoanRows();
+          document.getElementById('loansPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        if (toggleBtn) {
+          const id = Number(toggleBtn.dataset.toggleUser);
+          const nextStatus = toggleBtn.dataset.status === 'suspended' ? 'active' : 'suspended';
+          const verb = nextStatus === 'suspended' ? 'ระงับ' : 'เปิดใช้งาน';
+          if (!confirm(`ต้องการ${verb}บัญชีผู้ใช้นี้ใช่ไหม?`)) return;
+          try {
+            await api('/api/admin/users/' + id + '/status', { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) });
+            showToast(`${verb}บัญชีแล้ว`);
+            await Promise.all([loadStats(), loadUsers()]);
+            renderUserRows();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        if (delBtn) {
+          const id = Number(delBtn.dataset.deleteUser);
+          const user = usersList.find((u) => u.id === id);
+          if (!confirm(`ลบผู้ใช้ "${user ? user.first_name + ' ' + user.last_name : id}" ใช่ไหม?`)) return;
+          try {
+            await api('/api/admin/users/' + id, { method: 'DELETE' });
+            showToast('ลบผู้ใช้แล้ว');
+            await Promise.all([loadStats(), loadUsers()]);
+            renderUserRows();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+      });
+
+      loanRows.addEventListener('click', async (e) => {
+        const confirmBtn = e.target.closest('[data-confirm-return]');
+        const rejectBtn = e.target.closest('[data-reject-return]');
+
+        if (confirmBtn) {
+          if (!confirm('ยืนยันว่าได้รับหนังสือคืนแล้วใช่ไหม? สถานะจะเปลี่ยนเป็น "คืนแล้ว"')) return;
+          confirmBtn.disabled = true;
+          try {
+            await api('/api/loans/' + confirmBtn.dataset.confirmReturn + '/confirm-return', { method: 'PUT' });
+            showToast('ยืนยันการคืนแล้ว สถานะเป็นคืนแล้ว');
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, 'error');
+            confirmBtn.disabled = false;
+          }
+        }
+
+        if (rejectBtn) {
+          if (!confirm('ปฏิเสธคำขอคืนนี้ใช่ไหม? รายการจะกลับเป็นกำลังยืม')) return;
+          rejectBtn.disabled = true;
+          try {
+            await api('/api/loans/' + rejectBtn.dataset.rejectReturn + '/reject-return', { method: 'PUT' });
+            showToast('ปฏิเสธคำขอคืนแล้ว');
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, 'error');
+            rejectBtn.disabled = false;
+          }
+        }
+      });
+
+      document.getElementById('bookFilters').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-book-filter]');
+        if (!chip) return;
+        bookFilter = chip.dataset.bookFilter;
+        document.querySelectorAll('#bookFilters .chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderBookRows();
+      });
+
+      document.getElementById('loanFilters').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-loan-filter]');
+        if (!chip) return;
+        loanFilter = chip.dataset.loanFilter;
+        document.querySelectorAll('#loanFilters .chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderLoanRows();
+      });
+
+      bookSearch.addEventListener('input', renderBookRows);
+      loanSearch.addEventListener('input', renderLoanRows);
+      userSearch.addEventListener('input', renderUserRows);
+      bookSort.addEventListener('change', renderBookRows);
+      loanSort.addEventListener('change', renderLoanRows);
+
+      loadAll();
+    })();
+  </script>
+</body>
+</html>

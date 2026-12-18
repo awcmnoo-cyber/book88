@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="ปกหนังสือ เรื่องเล่าจากภาษา: กำเนิดคำในภาษาไทย">
+  <defs>
+    <linearGradient id="g40016" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(75 .5 .5)">
+      <stop offset="0%" stop-color="hsl(63, 42%, 30%)"/>
+      <stop offset="100%" stop-color="hsl(116, 50%, 54%)"/>
+    </linearGradient>
+    <linearGradient id="g40016s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".45"/>
+    </linearGradient>
+    <clipPath id="g40016c"><rect width="600" height="800" rx="0"/></clipPath>
+  </defs>
+  <g clip-path="url(#g40016c)">
+    <rect width="600" height="800" fill="url(#g40016)"/>
+    <g fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="20"><circle cx="520" cy="120" r="70"/><circle cx="520" cy="120" r="132"/><circle cx="520" cy="120" r="194"/><circle cx="520" cy="120" r="256"/><circle cx="520" cy="120" r="318"/><circle cx="520" cy="120" r="380"/><circle cx="520" cy="120" r="442"/><circle cx="520" cy="120" r="504"/></g>
+    <rect width="600" height="800" fill="url(#g40016s)"/>
+    <rect x="22" y="22" width="556" height="756" rx="18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+
+    <text x="50" y="68" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="19" font-weight="700" letter-spacing="2.4" fill="#fff" fill-opacity=".9">LANGUAGES</text>
+
+    <g transform="translate(35,561) scale(1.5)" fill="#fff" fill-opacity="0.92" stroke="#fff" stroke-opacity="0.92"><path d="M16 20h68v44H48L30 82V64H16z" fill="none" stroke-width="7" stroke-linejoin="round"/><path d="M30 36h40M30 50h26" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+
+    <text x="300" y="300" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="49" font-weight="800" fill="#ffffff">เรื่องเล่าจากภาษา:</text><text x="300" y="366" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="49" font-weight="800" fill="#ffffff">กำเนิดคำในภาษาไทย</text>
+    <text x="300" y="408" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="25" font-weight="500" fill="#fff" fill-opacity=".9">กองบรรณาธิการ</text>
+
+    <text x="300" y="764" text-anchor="middle" font-family="'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Sarabun', sans-serif" font-size="16" font-weight="600" letter-spacing="1.6" fill="#fff" fill-opacity=".75">JAKKAPHOP BOOK · 16</text>
+  </g>
+</svg>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>หน้าแรก | jakkaphop book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="has-sidebar">
+  <div id="header"></div>
+
+  <aside class="filter-side" aria-label="เมนูหลัก">
+    <nav class="side-tools" id="sideTools"></nav>
+    <div class="filter-divider"></div>
+    <h3 class="filter-title">หมวดหมู่</h3>
+    <div class="dropdown" id="categoryDropdown">
+      <button type="button" class="dropdown-toggle" id="catToggle" aria-haspopup="listbox" aria-expanded="false">
+        <span id="catLabel">แนะนำ</span>
+        <span class="dropdown-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="dropdown-menu" id="catMenu" role="listbox" hidden></div>
+    </div>
+    <div class="filter-divider"></div>
+    <h3 class="filter-title">ประวัติการยืม</h3>
+    <div class="side-history" id="sideHistory"></div>
+  </aside>
+
+  <main class="container">
+    <section class="hero hero-home snap-section">
+      <div class="hero-copy">
+        <span class="eyebrow">ห้องสมุดออนไลน์</span>
+        <h1>jakkaphop book</h1>
+        <p>ดูรายการหนังสือได้ทุกคนไม่ต้องล็อกอิน แต่ถ้าจะยืมหนังสือ ต้องเข้าสู่ระบบหรือสมัครสมาชิกก่อน</p>
+        <div class="hero-actions">
+          <a href="loans.html" class="btn btn-primary">ไปที่ยืม-คืนหนังสือ</a>
+          <a href="register.html" class="btn btn-ghost">สมัครสมาชิก</a>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div class="hero-stage" id="heroStage" aria-hidden="true">
+        <div class="stage-glow"></div>
+      </div>
+    </section>
+
+    <section class="showcase snap-section" id="showcase">
+      <div class="showcase-head reveal">
+        <span class="eyebrow eyebrow-dark">คัดมาแล้ว</span>
+        <h2 id="catalogTitle">หนังสือแนะนำ</h2>
+        <p class="muted" id="catalogSub">3 เล่มที่เราอยากให้ลองอ่าน</p>
+      </div>
+      <div class="showcase-grid" id="bookArea"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="bookModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <button class="modal-close" type="button" id="bookModalClose" aria-label="ปิด">×</button>
+      <div class="modal-body" id="bookModalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const me = await renderHeader('home', undefined, { compact: true });
+      const sideTools = document.getElementById('sideTools');
+      const bookArea = document.getElementById('bookArea');
+      const heroStage = document.getElementById('heroStage');
+      const heroStats = document.getElementById('heroStats');
+      const catalogTitle = document.getElementById('catalogTitle');
+      const catalogSub = document.getElementById('catalogSub');
+      const catToggle = document.getElementById('catToggle');
+      const catMenu = document.getElementById('catMenu');
+      const catLabel = document.getElementById('catLabel');
+      const categoryDropdown = document.getElementById('categoryDropdown');
+      const bookModal = document.getElementById('bookModal');
+      const bookModalBody = document.getElementById('bookModalBody');
+
+      // หนังสือแนะนำ 3 เล่มหลักที่แสดงในหน้าแรก
+      const FEATURED = [
+        'เจ้าชายน้อย',
+        'ประวัติย่อของกาลเวลา',
+        'คู่มือเขียนโปรแกรม Python'
+      ];
+      const ALL = 'ทั้งหมด';
+      const RECOMMENDED = 'แนะนำ';
+
+      let allBooks = [];
+      let activeCategory = RECOMMENDED;
+
+      function renderSideTools() {
+        const links = [
+          ['index.html', 'หน้าแรก', true, 'home'],
+          ...(me && me.role === 'admin' ? [['admin.html', 'จัดการหนังสือ', false, 'admin']] : []),
+          ['loans.html', 'ยืม-คืนหนังสือ', false, 'loans'],
+          ...(me ? [['account.html', 'บัญชีของฉัน', false, 'account']] : [])
+        ];
+        sideTools.innerHTML = links
+          .map(
+            ([href, label, active, key]) =>
+              `<a href="${href}" data-nav="${key}" class="side-tool ${active ? 'active' : ''}">${label}</a>`
+          )
+          .join('');
+        if (me) loadNavBadges(sideTools);
+      }
+
+      function coverHtml(b) {
+        if (b.cover) {
+          return `<img class="cover-img" src="${escapeHtml(b.cover)}" alt="ปกหนังสือ ${escapeHtml(b.title)}" loading="lazy">`;
+        }
+        return `<div class="cover-fallback">${escapeHtml(b.title)}</div>`;
+      }
+
+      function featuredBooks() {
+        return allBooks.filter((b) => FEATURED.includes(b.title));
+      }
+
+      function showcaseCardHtml(b, i) {
+        const free = b.available_copies > 0;
+        return `
+          <article class="showcase-card reveal ${i % 2 ? 'from-right' : 'from-left'}" style="transition-delay:${i * 120}ms">
+            <div class="showcase-cover">
+              ${coverHtml(b)}
+              <span class="cover-cat">${escapeHtml(b.category || 'ทั่วไป')}</span>
+            </div>
+            <div class="showcase-body">
+              <h3>${escapeHtml(b.title)}</h3>
+              <p class="book-author">${escapeHtml(b.author)}</p>
+              <p class="showcase-desc">${escapeHtml(b.description || 'ยังไม่มีคำอธิบาย')}</p>
+              <div class="card-actions">
+                <button class="btn btn-primary btn-block" type="button" ${free ? `data-borrow="${b.id}"` : `data-reserve="${b.id}"`}>
+                  ${free ? 'ยืมหนังสือ' : 'จองคิว'}
+                </button>
+                <button class="btn btn-ghost btn-block" type="button" data-detail="${b.id}">ดูรายละเอียด</button>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function cardHtml(b) {
+        const free = b.available_copies > 0;
+        return `
+          <article class="book-card">
+            <div class="cover-wrap">
+              ${coverHtml(b)}
+              <span class="cover-cat">${escapeHtml(b.category || 'ทั่วไป')}</span>
+            </div>
+            <div class="book-body">
+              <h3>${escapeHtml(b.title)}</h3>
+              <p class="book-author">${escapeHtml(b.author)}</p>
+              <p class="book-desc">${escapeHtml(b.description || 'ยังไม่มีคำอธิบาย')}</p>
+              <div class="book-meta">
+                <span class="badge ${free ? 'badge-ok' : 'badge-bad'}">${free ? 'ว่าง ' + b.available_copies + ' เล่ม' : 'ถูกยืมหมด'}</span>
+                <span class="muted small">ทั้งหมด ${b.total_copies} เล่ม</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-primary btn-block" type="button" ${free ? `data-borrow="${b.id}"` : `data-reserve="${b.id}"`}>
+                  ${free ? 'ยืมหนังสือ' : 'จองคิว'}
+                </button>
+                <button class="btn btn-ghost btn-block" type="button" data-detail="${b.id}">ดูรายละเอียด</button>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function renderCategoryDropdown() {
+        const counts = {};
+        allBooks.forEach((b) => {
+          const c = b.category || 'ทั่วไป';
+          counts[c] = (counts[c] || 0) + 1;
+        });
+        const items = [
+          [RECOMMENDED, featuredBooks().length],
+          [ALL, allBooks.length],
+          ...Object.entries(counts)
+        ];
+        catMenu.innerHTML = items
+          .map(([name, count]) => `
+            <button type="button" role="option" class="dropdown-item ${name === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(name)}" aria-selected="${name === activeCategory}">
+              <span>${escapeHtml(name)}</span><small>${count}</small>
+            </button>`)
+          .join('');
+        catLabel.textContent = activeCategory;
+      }
+
+      function closeDropdown() {
+        catMenu.hidden = true;
+        catToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderBooks() {
+        if (activeCategory === RECOMMENDED) {
+          catalogTitle.textContent = 'หนังสือแนะนำ';
+          catalogSub.textContent = '3 เล่มที่เราอยากให้ลองอ่าน';
+          bookArea.className = 'showcase-grid';
+          bookArea.innerHTML = featuredBooks().map(showcaseCardHtml).join('');
+          observeReveal();
+          return;
+        }
+        const list = allBooks.filter((b) => activeCategory === ALL || (b.category || 'ทั่วไป') === activeCategory);
+        catalogTitle.textContent = activeCategory === ALL ? 'หนังสือทั้งหมด' : activeCategory;
+        catalogSub.textContent = 'เลือกหมวดหมู่จากแถบด้านซ้ายได้เลย';
+        bookArea.className = 'book-grid';
+        bookArea.innerHTML = list.map(cardHtml).join('');
+      }
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      function observeReveal() {
+        document.querySelectorAll('.reveal:not(.in-view)').forEach((el) => revealObserver.observe(el));
+      }
+
+      function renderHero() {
+        // เลือกหนังสือคนละหมวดมาลอยในหน้าแรก
+        const withCovers = allBooks.filter((b, i) => i % 20 === 0 && b.cover).slice(0, 6);
+        heroStage.innerHTML =
+          '<div class="stage-glow"></div>' +
+          withCovers
+            .map((b, i) => `
+              <div class="float-book fb${i + 1}">
+                <img src="${escapeHtml(b.cover)}" alt="">
+                <span>${escapeHtml(b.title)}</span>
+              </div>`)
+            .join('');
+
+        const catCount = new Set(allBooks.map((b) => b.category)).size;
+        const totalCopies = allBooks.reduce((sum, b) => sum + b.total_copies, 0);
+        heroStats.innerHTML = `
+          <span><strong>${allBooks.length}</strong> เล่มในระบบ</span>
+          <span><strong>${catCount}</strong> หมวดหมู่</span>
+          <span><strong>${totalCopies}</strong> เล่มพร้อมให้ยืม</span>`;
+      }
+
+      const sideHistory = document.getElementById('sideHistory');
+
+      // ระยะเวลาในการยืม (วัน) สั้น ๆ เช่น 3 วัน
+      function loanDays(l) {
+        const start = new Date(l.borrowed_at).getTime();
+        const end = l.returned_at ? new Date(l.returned_at).getTime() : Date.now();
+        if (Number.isNaN(start) || Number.isNaN(end)) return '- วัน';
+        return Math.max(1, Math.ceil((end - start) / 86400000)) + ' วัน';
+      }
+
+      async function loadHistory() {
+        if (!me) {
+          sideHistory.innerHTML = '<p class="history-empty">เข้าสู่ระบบเพื่อดูประวัติการยืม</p>';
+          return;
+        }
+        try {
+          const { loans } = await api('/api/loans/me');
+          if (!loans.length) {
+            sideHistory.innerHTML = '<p class="history-empty">ยังไม่มีประวัติการยืม</p>';
+            return;
+          }
+          sideHistory.innerHTML = loans
+            .map((l) => `
+              <div class="history-item">
+                <span class="history-title">${escapeHtml(l.title)}</span>
+                <span class="history-days">${loanDays(l)}</span>
+              </div>`)
+            .join('');
+        } catch (err) {
+          sideHistory.innerHTML = '<p class="history-empty">โหลดประวัติไม่สำเร็จ</p>';
+        }
+      }
+
+      async function load() {
+        try {
+          const data = await api('/api/books');
+          allBooks = data.books
+            .slice()
+            .sort((a, b) => String(a.category).localeCompare(String(b.category), 'th') || a.id - b.id);
+          renderHero();
+          renderCategoryDropdown();
+          renderBooks();
+          observeReveal();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      catToggle.addEventListener('click', () => {
+        const willOpen = catMenu.hidden;
+        catMenu.hidden = !willOpen;
+        catToggle.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      catMenu.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-cat]');
+        if (!item) return;
+        activeCategory = item.dataset.cat;
+        closeDropdown();
+        renderCategoryDropdown();
+        renderBooks();
+        document.getElementById('showcase').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!categoryDropdown.contains(e.target)) closeDropdown();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDropdown();
+      });
+
+      function openDetail(id) {
+        const b = allBooks.find((x) => x.id === Number(id));
+        if (!b) return;
+        const free = b.available_copies > 0;
+        bookModalBody.innerHTML = `
+          <div class="modal-book">
+            <div class="modal-cover">${coverHtml(b)}</div>
+            <div>
+              <span class="cover-cat">${escapeHtml(b.category || 'ทั่วไป')}</span>
+              <h2 id="bookModalTitle">${escapeHtml(b.title)}</h2>
+              <p class="book-author">${escapeHtml(b.author)}</p>
+              <p class="modal-desc">${escapeHtml(b.description || 'ยังไม่มีคำอธิบาย')}</p>
+              <div class="modal-facts">
+                <div><span>สถานะ</span><strong>${free ? 'ว่างให้ยืม' : 'ถูกยืมหมด'}</strong></div>
+                <div><span>เล่มคงเหลือ</span><strong>${b.available_copies} / ${b.total_copies}</strong></div>
+                <div><span>กำลังถูกยืม</span><strong>${b.active_loans || 0} เล่ม</strong></div>
+              </div>
+              <div class="card-actions">
+                ${free
+                  ? `<button class="btn btn-primary" type="button" data-borrow="${b.id}">ยืมหนังสือ</button>`
+                  : `<button class="btn btn-primary" type="button" data-reserve="${b.id}">จองคิว</button>`}
+                <a class="btn btn-ghost" href="loans.html?book=${b.id}">ไปที่หน้ายืม-คืน</a>
+              </div>
+            </div>
+          </div>`;
+        bookModal.hidden = false;
+        document.body.classList.add('modal-open');
+      }
+
+      function closeModal() {
+        bookModal.hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+
+      async function reserveBook(id, btn) {
+        const user = await getMe();
+        if (!user) {
+          location.href = 'login.html?next=' + encodeURIComponent('index.html');
+          return;
+        }
+        if (btn) btn.disabled = true;
+        try {
+          const data = await api('/api/reservations', {
+            method: 'POST',
+            body: JSON.stringify({ book_id: Number(id) })
+          });
+          showToast('จองคิวแล้ว ลำดับที่ ' + data.reservation.position);
+          closeModal();
+          await load();
+          if (typeof loadHistory === 'function') loadHistory();
+        } catch (err) {
+          showToast(err.message, 'error');
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function handleBookClick(e) {
+        const detailBtn = e.target.closest('[data-detail]');
+        if (detailBtn) return openDetail(detailBtn.dataset.detail);
+        const borrowBtn = e.target.closest('[data-borrow]');
+        if (borrowBtn) {
+          const target = 'loans.html?book=' + borrowBtn.dataset.borrow;
+          const user = await getMe();
+          if (!user) {
+            location.href = 'login.html?next=' + encodeURIComponent(target);
+            return;
+          }
+          location.href = target;
+          return;
+        }
+        const reserveBtn = e.target.closest('[data-reserve]');
+        if (reserveBtn) reserveBook(reserveBtn.dataset.reserve, reserveBtn);
+      }
+
+      bookArea.addEventListener('click', handleBookClick);
+      bookModalBody.addEventListener('click', handleBookClick);
+      document.getElementById('bookModalClose').addEventListener('click', closeModal);
+      bookModal.addEventListener('click', (e) => {
+        if (e.target === bookModal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !bookModal.hidden) closeModal();
+      });
+
+      renderSideTools();
+      load();
+      loadHistory();
+    })();
+  </script>
+</body>
+</html>

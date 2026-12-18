@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# database (contains user data)
+library.db
+library.db-wal
+library.db-shm
+backups/
+
+# Freebuff metadata
+.freebuff/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.env

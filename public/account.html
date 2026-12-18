@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บัญชีของฉัน | jakkaphop book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="container">
+    <div class="page-head">
+      <span class="eyebrow eyebrow-dark">บัญชีของฉัน</span>
+      <h2>ข้อมูลส่วนตัวและความปลอดภัย</h2>
+      <p class="muted small">ดูข้อมูลบัญชี เปลี่ยนรหัสผ่าน ออกจากระบบทุกอุปกรณ์ และดูประวัติการยืมย้อนหลัง</p>
+    </div>
+
+    <div class="account-grid">
+      <div class="panel">
+        <h2>ข้อมูลบัญชี</h2>
+        <div id="profile" class="profile-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>การแจ้งเตือน</h2>
+        <div id="notifList" class="notif-list"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>เปลี่ยนรหัสผ่าน</h2>
+      <p class="muted small">ต้องกรอกรหัสผ่านเดิมก่อน หลังเปลี่ยนแล้วอุปกรณ์อื่นจะถูกออกจากระบบอัตโนมัติ</p>
+      <div id="pwAlert" class="alert" hidden></div>
+      <form id="pwForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="current_password">รหัสผ่านเดิม</label>
+            <input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="new_password">รหัสผ่านใหม่ (8-72 ตัวอักษร)</label>
+            <input class="input" id="new_password" name="new_password" type="password" autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirm_password">ยืนยันรหัสผ่านใหม่</label>
+          <input class="input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="pwBtn">บันทึกรหัสผ่านใหม่</button>
+          <button class="btn btn-danger" type="button" id="logoutAllBtn">ออกจากระบบทุกอุปกรณ์</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="reservations">
+      <div class="section-head">
+        <h2>คิวจองของฉัน</h2>
+        <span class="muted small" id="resCount"></span>
+      </div>
+      <div id="resList" class="res-list"></div>
+      <p id="resEmpty" class="empty" hidden>ยังไม่มีคิวจอง</p>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h2>ประวัติการยืมย้อนหลัง</h2>
+        <span class="muted small" id="historyCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>หนังสือ</th>
+              <th>เวลาเริ่มยืม</th>
+              <th>กำหนดคืน</th>
+              <th>เวลาที่คืน</th>
+              <th>ระยะเวลา</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+      <p id="historyEmpty" class="empty" hidden>ยังไม่มีประวัติการยืม</p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const me = await getMe();
+      if (!me) {
+        location.href = 'login.html?next=' + encodeURIComponent('account.html');
+        return;
+      }
+      await renderHeader('account', me);
+
+      const statusInfo = {
+        borrowed: ['กำลังยืม', 'badge-info'],
+        pending: ['รอตรวจสอบการคืน', 'badge-warn'],
+        overdue: ['เลยกำหนด', 'badge-bad'],
+        returned: ['คืนแล้ว', 'badge-ok']
+      };
+
+      function loanDays(l) {
+        const start = new Date(l.borrowed_at).getTime();
+        const end = l.returned_at ? new Date(l.returned_at).getTime() : Date.now();
+        if (Number.isNaN(start) || Number.isNaN(end)) return '-';
+        return Math.max(1, Math.ceil((end - start) / 86400000)) + ' วัน';
+      }
+
+      // ---------- ข้อมูลบัญชี ----------
+      document.getElementById('profile').innerHTML = `
+        <div><span>ชื่อผู้ใช้</span><strong>@${escapeHtml(me.username)}</strong></div>
+        <div><span>ชื่อ-นามสกุล</span><strong>${escapeHtml(me.first_name)} ${escapeHtml(me.last_name)}</strong></div>
+        <div><span>บ้านเลขที่</span><strong>${escapeHtml(me.house_no || '-')}</strong></div>
+        <div><span>ที่อยู่</span><strong>${escapeHtml(me.address || '-')}</strong></div>
+        <div><span>เบอร์โทร</span><strong>${escapeHtml(me.phone || '-')}</strong></div>
+        <div><span>สิทธิ์การใช้งาน</span><strong>${me.role === 'admin' ? 'ผู้ดูแลระบบ' : 'สมาชิก'}</strong></div>`;
+
+      // ---------- การแจ้งเตือน ----------
+      async function loadNotifs() {
+        const host = document.getElementById('notifList');
+        try {
+          const data = await api('/api/notifications');
+          if (!data.items.length) {
+            host.innerHTML = '<p class="history-empty">ไม่มีการแจ้งเตือนตอนนี้</p>';
+            return;
+          }
+          host.innerHTML = data.items
+            .map(
+              (i) =>
+                `<a class="notif-item notif-${escapeHtml(i.type)}" href="${escapeHtml(i.href)}">${escapeHtml(i.text)}</a>`
+            )
+            .join('');
+        } catch (err) {
+          host.innerHTML = '<p class="history-empty">โหลดการแจ้งเตือนไม่สำเร็จ</p>';
+        }
+      }
+
+      // ---------- เปลี่ยนรหัสผ่าน ----------
+      const pwForm = document.getElementById('pwForm');
+      const pwAlert = document.getElementById('pwAlert');
+      const pwBtn = document.getElementById('pwBtn');
+
+      pwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlert(pwAlert, '');
+        const current = pwForm.current_password.value;
+        const next = pwForm.new_password.value;
+        const confirmPw = pwForm.confirm_password.value;
+        if (next !== confirmPw) {
+          pwAlert.className = 'alert alert-error';
+          showAlert(pwAlert, 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน');
+          return;
+        }
+        pwBtn.disabled = true;
+        try {
+          await api('/api/auth/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ current_password: current, new_password: next })
+          });
+          pwForm.reset();
+          pwAlert.className = 'alert alert-ok';
+          showAlert(pwAlert, 'เปลี่ยนรหัสผ่านเรียบร้อยแล้ว อุปกรณ์อื่นถูกออกจากระบบแล้ว');
+          showToast('เปลี่ยนรหัสผ่านแล้ว');
+        } catch (err) {
+          pwAlert.className = 'alert alert-error';
+          showAlert(pwAlert, err.message);
+        } finally {
+          pwBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('logoutAllBtn').addEventListener('click', async () => {
+        if (!confirm('ออกจากระบบทุกอุปกรณ์รวมถึงเครื่องนี้ใช่ไหม?')) return;
+        try {
+          await api('/api/auth/logout-all', { method: 'POST' });
+        } catch (e) {
+          /* ออกจากระบบอยู่ดี */
+        }
+        location.href = 'index.html';
+      });
+
+      // ---------- คิวจอง ----------
+      const resList = document.getElementById('resList');
+      const resEmpty = document.getElementById('resEmpty');
+      const resCount = document.getElementById('resCount');
+
+      async function loadReservations() {
+        try {
+          const { reservations } = await api('/api/reservations/me');
+          resCount.textContent = reservations.length + ' รายการ';
+          resEmpty.hidden = reservations.length > 0;
+          resList.innerHTML = reservations
+            .map((r) => {
+              const ready = r.status === 'ready';
+              const borrowBtn =
+                r.available_copies > 0
+                  ? `<a class="btn btn-primary btn-sm" href="loans.html?book=${r.book_id}">ยืมเลย</a>`
+                  : '';
+              return `
+                <div class="res-item">
+                  <div class="res-info">
+                    <strong>${escapeHtml(r.title)}</strong>
+                    <span class="muted small">${escapeHtml(r.author)} · จองเมื่อ ${formatDateTime(r.created_at)}</span>
+                  </div>
+                  <div class="res-actions">
+                    <span class="badge ${ready ? 'badge-ok' : 'badge-warn'}">${ready ? 'พร้อมให้ยืม' : 'คิวที่ ' + r.position}</span>
+                    ${borrowBtn}
+                    <button class="btn btn-ghost btn-sm" type="button" data-cancel-res="${r.id}">ยกเลิก</button>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      resList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-cancel-res]');
+        if (!btn) return;
+        if (!confirm('ยกเลิกคิวจองนี้ใช่ไหม?')) return;
+        btn.disabled = true;
+        try {
+          await api('/api/reservations/' + btn.dataset.cancelRes, { method: 'DELETE' });
+          showToast('ยกเลิกคิวจองแล้ว');
+          await Promise.all([loadReservations(), loadNotifs()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          btn.disabled = false;
+        }
+      });
+
+      // ---------- ประวัติการยืมทั้งหมด ----------
+      async function loadHistory() {
+        const rows = document.getElementById('historyRows');
+        const empty = document.getElementById('historyEmpty');
+        const count = document.getElementById('historyCount');
+        try {
+          const { loans } = await api('/api/loans/me');
+          count.textContent = loans.length + ' รายการ';
+          empty.hidden = loans.length > 0;
+          rows.innerHTML = loans
+            .map((l) => {
+              const [label, cls] = statusInfo[l.status] || [l.status, 'badge-info'];
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(l.title)}</strong><br><span class="muted small">${escapeHtml(l.author)}</span></td>
+                  <td>${formatDateTime(l.borrowed_at)}</td>
+                  <td>${formatDateTime(l.due_at)}</td>
+                  <td>${l.returned_at ? formatDateTime(l.returned_at) : '-'}</td>
+                  <td>${loanDays(l)}</td>
+                  <td><span class="badge ${cls}">${label}</span></td>
+                </tr>`;
+            })
+            .join('');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      await Promise.all([loadNotifs(), loadReservations(), loadHistory()]);
+    })();
+  </script>
+</body>
+</html>
